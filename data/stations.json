@@ -1,0 +1,44 @@
+{
+ "home": "sukhyi_brid",
+ "stations": [
+  {"id": "persha_voda", "name": "Перша Вода", "at_place": "у Першій Воді", "to_place": "до Першої Води", "operator": "paraska", "near": ["horobyna"]},
+  {"id": "zalizna_voda", "name": "Залізна Вода", "at_place": "у Залізній Воді", "to_place": "до Залізної Води", "operator": "hordii", "near": ["rudyi_klyuch"]},
+  {"id": "hrybnytsia", "name": "Грибниця", "at_place": "у Грибниці", "to_place": "до Грибниці", "operator": "nastia", "near": ["stara_huta"]},
+  {"id": "akademiia", "name": "Академія", "at_place": "в Академії", "to_place": "до Академії", "operator": "uliana", "near": ["horobyna", "ostriv"]},
+  {"id": "sukhyi_brid", "name": "Сухий Брід", "at_place": "у Сухому Броді", "to_place": "до Сухого Броду", "operator": "myroslava", "near": ["ostriv"]},
+  {"id": "opera", "name": "Опера", "at_place": "в Опері", "to_place": "до Опери", "operator": "zenia", "near": ["dubova_stelia"]},
+  {"id": "brovarnia", "name": "Броварня", "at_place": "у Броварні", "to_place": "до Броварні", "operator": "tadzio", "near": ["rohatka"]},
+  {"id": "pereviz", "name": "Перевіз", "at_place": "на Перевозі", "to_place": "на Перевіз", "operator": "yuzio", "near": ["dubova_stelia"]},
+  {"id": "stari_mlyny", "name": "Старі Млини", "at_place": "у Старих Млинах", "to_place": "до Старих Млинів", "operator": "lukiia", "near": ["nyzhni_mlyny", "krai"]}
+ ],
+ "operators": {
+  "paraska": {"name": "Параска Криниця", "short": "Параска", "address": "Параско", "gender": "f", "stems": ["параск"], "wakes": 5, "sleeps": 20, "trips": []},
+  "hordii": {"name": "Гордій Окалина", "short": "Гордій", "address": "Гордію", "gender": "m", "stems": ["горді"], "wakes": 6, "sleeps": 22,
+   "trips": [{"to": "akademiia", "chance": 0.07, "from": 8, "until": 12, "stay_h": 2}]},
+  "nastia": {"name": "Настя Глива", "short": "Настя", "address": "Насте", "gender": "f", "stems": ["наст"], "wakes": 7, "sleeps": 22,
+   "trips": [{"to": "akademiia", "chance": 0.1, "from": 9, "until": 13, "stay_h": 2}, {"to": "zalizna_voda", "chance": 0.1, "from": 9, "until": 12, "stay_h": 2}]},
+  "uliana": {"name": "Уляна Риска", "short": "Уляна", "address": "Уляно", "gender": "f", "stems": ["улян"], "wakes": 6, "sleeps": 23,
+   "trips": [{"to": "sukhyi_brid", "chance": 0.22, "from": 10, "until": 17, "stay_h": 1}, {"to": "zalizna_voda", "chance": 0.08, "from": 8, "until": 11, "stay_h": 2}]},
+  "myroslava": {"name": "Мирослава", "short": "Мирослава", "address": "Мирославо", "gender": "f", "stems": ["мирослав", "мирос", "славк", "славц"], "wakes": 7, "sleeps": 24, "trips": []},
+  "zenia": {"name": "Зеня Соловій", "short": "Зеня", "address": "Зеню", "gender": "f", "stems": ["зен"], "wakes": 10, "sleeps": 25,
+   "trips": [{"to": "sukhyi_brid", "chance": 0.5, "from": 12, "until": 19, "stay_h": 1.5}, {"to": "brovarnia", "chance": 0.1, "from": 13, "until": 16, "stay_h": 2}]},
+  "tadzio": {"name": "Тадзьо Пінка", "short": "Тадзьо", "address": "Тадзю", "gender": "m", "stems": ["тадз"], "wakes": 9, "sleeps": 24,
+   "trips": [{"to": "opera", "chance": 0.1, "from": 14, "until": 17, "stay_h": 2}, {"to": "pereviz", "chance": 0.1, "from": 10, "until": 14, "stay_h": 2}]},
+  "yuzio": {"name": "Юзьо Весло", "short": "Юзьо", "address": "Юзю", "gender": "m", "stems": ["юзь", "юзя", "юзе"], "wakes": 5, "sleeps": 21, "by_boat": true,
+   "trips": [{"to": "stari_mlyny", "chance": 0.35, "from": 6, "until": 9, "stay_h": 2}, {"to": "sukhyi_brid", "chance": 0.25, "from": 8, "until": 13, "stay_h": 1.5}, {"to": "brovarnia", "chance": 0.15, "from": 10, "until": 14, "stay_h": 1}]},
+  "lukiia": {"name": "Лукія Жорно", "short": "Лукія", "address": "Лукіє", "gender": "f", "stems": ["лукі"], "wakes": 5, "sleeps": 21, "trips": []}
+ },
+ "forks": ["fork_soroka", "fork_klepariv"],
+ "segments": [
+  {"id": "pasika", "ends": ["akademiia", "persha_voda"], "length_m": 2841, "name": "Пасіка"},
+  {"id": "soroka", "ends": ["akademiia", "fork_soroka"], "length_m": 778, "name": "Сорока"},
+  {"id": "vuletskyi", "ends": ["fork_soroka", "hrybnytsia"], "length_m": 1193, "name": "Вулецький потік"},
+  {"id": "zalizna", "ends": ["fork_soroka", "zalizna_voda"], "length_m": 1296, "name": "потік Залізна Вода"},
+  {"id": "ostriv", "ends": ["akademiia", "sukhyi_brid"], "length_m": 782, "name": "Полтва коло Острова"},
+  {"id": "naberezhna", "ends": ["sukhyi_brid", "opera"], "length_m": 343, "name": "Полтва між Сухим Бродом і Оперою"},
+  {"id": "dubova_stelia", "ends": ["opera", "fork_klepariv"], "length_m": 1401, "name": "Полтва за Дубовою Стелею"},
+  {"id": "klepariv", "ends": ["fork_klepariv", "brovarnia"], "length_m": 496, "name": "Клепарівський потік"},
+  {"id": "pivdennyi", "ends": ["fork_klepariv", "pereviz"], "length_m": 1269, "name": "Південний рукав"},
+  {"id": "mlynivka", "ends": ["pereviz", "stari_mlyny"], "length_m": 1959, "name": "Полтва перед Старими Млинами"}
+ ]
+}

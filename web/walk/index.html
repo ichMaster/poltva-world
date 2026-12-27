@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тунелі Полтви</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="walk.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Тунелі від першої особи"></canvas>
+<p id="where" role="status"></p>
+<p id="prompt" hidden></p>
+<div id="start">
+  <h1>У тунелі</h1>
+  <p id="loading">Готую зал і тунелі…</p>
+  <div id="ready" hidden>
+    <p>Дріт на мурі веде від оселі до оселі. На мурах написано, що далі й скільки метрів.</p>
+    <p class="row"><button type="button" id="go">Почати в Сухому Броді</button> <button type="button" id="again" class="quiet" hidden></button> <a href="../">До телефону</a></p>
+    <h2>Або в іншій оселі</h2>
+    <ul id="lived" class="places"></ul>
+    <h2>Або там, де ніхто не живе</h2>
+    <ul id="left" class="places"></ul>
+    <dl>
+      <dt>W A S D або стрілки</dt><dd>йти, і сходами вгору теж</dd>
+      <dt>Shift</dt><dd>йти швидше</dd>
+      <dt>миша</dt><dd>дивитися навколо</dd>
+      <dt>E</dt><dd>заговорити, читати, крутити</dd>
+      <dt>L</dt><dd>ліхтар</dd>
+      <dt>Esc</dt><dd>відпустити мишу</dd>
+    </dl>
+  </div>
+</div>
+<section id="talk" hidden aria-labelledby="talk-who">
+  <header><h2 id="talk-who"></h2><button type="button" id="talk-close">Піти далі</button></header>
+  <ol id="talk-lines"></ol>
+  <p id="talk-wait" hidden></p>
+  <form id="talk-form">
+    <label for="talk-text">Сказати</label>
+    <textarea id="talk-text" rows="1" maxlength="1500"></textarea>
+    <button type="submit">Сказати</button>
+  </form>
+</section>
+<section id="read" hidden aria-labelledby="read-title">
+  <h2 id="read-title"></h2>
+  <div id="read-text"></div>
+  <button type="button" id="read-close">Закрити</button>
+</section>
+<script type="module" src="walk.js"></script>
+</body>
+</html>

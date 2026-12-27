@@ -1,0 +1,45 @@
+# Settings of the world. Restart after a change.
+
+[model]
+name = "gemini-2.5-flash"
+# The model for what people say and send. Empty: the same one. "gemini-3.8-flash" writes better Ukrainian, dearer.
+voice = ""
+# The key is read from this file when the world starts. It is never copied or logged.
+key_file = "../matrix-agora/.env"
+key = "GEMINI_API_KEY"
+
+[voice]
+# The voices of the people on the telephone, from ElevenLabs. A call is spoken when somebody listens to it for the first
+# time, and kept. Without a key one can only read the calls.
+model = "eleven_v4_turbo"
+key_file = "../lumi/secrets.yaml"
+key = "elevenlabs_api_key"
+# How bad the line is: 1 as designed, 0.5 half the noise, 0 the best an old telephone can do.
+noise = 1.0
+
+[server]
+port = 8065
+
+[owner]
+# How the people call the owner. Empty: they say "ти" and "сусід". What stands here is sent to the model.
+name = ""
+
+[world]
+years_ahead = 65
+# A new world begins so many hours ago, so that there are calls to hear.
+begins_hours_ago = 18
+# After a pause the world lives through at most so many hours again.
+catch_up_hours = 24
+# How many things happen in a settlement in a day: one of these numbers, by chance.
+happenings_per_day = [1, 1, 2, 2, 3]
+# How often the wire tears, per day, at usual and at high water.
+break_per_day = 0.15
+break_per_day_high = 0.6
+
+[water]
+latitude = 49.84
+longitude = 24.03
+# Centimetres at the mark in Dry Ford.
+base_cm = 26
+low_cm = 30
+high_cm = 75

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сухий Брід, телефон</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="calls">
+<header>
+  <h1>Сухий Брід</h1>
+  <p id="clock"></p>
+  <p id="water"></p>
+  <nav aria-label="Частини кімнати">
+    <button type="button" data-show="calls">Дзвінки</button>
+    <button type="button" data-show="room">Кімната</button>
+    <button type="button" data-show="line">Лінія</button>
+  </nav>
+  <a id="out" href="walk/">Вийти в тунелі</a>
+  <button type="button" id="aloud" aria-pressed="false">Нові дзвінки вголос</button>
+</header>
+<p id="notice" role="status" hidden></p>
+
+<main>
+  <section id="line" aria-labelledby="line-title">
+    <h2 id="line-title">Лінія</h2>
+    <svg id="scheme" viewBox="0 0 230 430" role="group" aria-label="Станції на дроті"></svg>
+    <p class="hint">Натисни станцію, щоб подзвонити туди.</p>
+  </section>
+
+  <section id="calls" aria-labelledby="calls-title">
+    <h2 id="calls-title" class="away">Записані дзвінки</h2>
+    <div id="filter" hidden><span></span><button type="button">Усі дзвінки</button></div>
+    <div class="scroll" id="calls-scroll" tabindex="0">
+      <button type="button" class="more" id="calls-more" hidden>Старіші дзвінки</button>
+      <ol id="records"></ol>
+    </div>
+    <button type="button" class="fresh" id="calls-fresh" hidden>Новий дзвінок</button>
+    <form id="ring">
+      <label for="to">Кому</label>
+      <select id="to"></select>
+      <label for="call-text" class="away">Що сказати в слухавку</label>
+      <textarea id="call-text" rows="1" maxlength="400" placeholder="Що сказати в слухавку"></textarea>
+      <button type="submit">Подзвонити</button>
+    </form>
+  </section>
+
+  <section id="room" aria-labelledby="room-title">
+    <h2 id="room-title">Мирослава</h2>
+    <div class="scroll" id="room-scroll" tabindex="0">
+      <button type="button" class="more" id="room-more" hidden>Раніше</button>
+      <ol id="talk"></ol>
+      <p id="talking" hidden>Мирослава відповідає…</p>
+    </div>
+    <form id="say">
+      <label for="say-text" class="away">Сказати Мирославі</label>
+      <textarea id="say-text" rows="1" maxlength="1500" placeholder="Сказати Мирославі"></textarea>
+      <button type="submit">Сказати</button>
+    </form>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+ "about": "Who speaks with which voice of ElevenLabs. Myroslava's was designed for the game Poltva, the others for this world, all from written descriptions; no real person was recorded or imitated. `how` stands before every call and changes the sound, never the words.",
+ "voices": {
+  "myroslava": {"id": "9Ft5rZu2C7Tzprmzht0y", "how": "on the telephone, smirking, sarcastic"},
+  "paraska": {"id": "iUBjjbSO5fI544IeS9MQ", "how": "on the telephone, dry, unhurried"},
+  "hordii": {"id": "0JXREMv8MnOoyXfeweCt", "how": "shouting into a bad telephone, blunt"},
+  "nastia": {"id": "A2WYAWYfYX8XKCAGn3FB", "how": "on the telephone, soft, calm"},
+  "uliana": {"id": "luu5DfNoR8WwYSFkHJgA", "how": "on the telephone, brisk, exact, impatient"},
+  "zenia": {"id": "ZHdb6E6uNYiafTIkODIV", "how": "on the telephone, lively, teasing"},
+  "tadzio": {"id": "33D1XxtDLakf96WhZpvY", "how": "loud into the telephone, jolly, boasting"},
+  "yuzio": {"id": "H7Ac9uaDSjleAYEQGwko", "how": "on the telephone, flat, slow, deadpan"},
+  "lukiia": {"id": "M9kuQaFqGqc8zsiLitCk", "how": "on the telephone, tired, warm, even"}
+ },
+ "design": {"model": "eleven_ttv_v4", "seed": 411, "guidance": 7.5, "name": "Poltva world …"}
+}
