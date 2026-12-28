@@ -98,3 +98,12 @@ python3 tools/make_walk.py        # models, textures and sounds again from ../po
 ## Where things come from
 
 Models, textures and sounds in `web/walk/assets/` are copied from the game Poltva by `tools/make_walk.py`; change them there, not here. `web/walk/vendor/` is three.js 0.188 (MIT, licence beside it). The channels are © OpenStreetMap contributors, Open Database License.
+
+The voices in `web/walk/assets/speech/` were made with ElevenLabs on a paid plan, from voices designed after written descriptions. No real person was recorded or imitated.
+
+## Licence
+
+[MIT](LICENSE), also for the models, textures and sounds in `web/walk/assets/` that come from the game Poltva. The licence of this repository does not reach the rest of that game. Two things here keep their own licence:
+
+- `data/channels.json` and `web/walk/assets/route.json` are derived from OpenStreetMap and stay under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The map in `map/` is drawn from them; whoever passes it on keeps the line «© OpenStreetMap contributors» on it.
+- `web/walk/vendor/` is three.js, MIT, © three.js authors, see [THREE-LICENSE](web/walk/vendor/THREE-LICENSE).

@@ -3,6 +3,7 @@ name = "poltva-world"
 version = "0.1.0"
 description = "A world in the tunnels under Lviv that goes on by itself, heard at home over the telephone"
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = ["google-genai>=1.0", "numpy>=2.0"]
 
 [dependency-groups]
