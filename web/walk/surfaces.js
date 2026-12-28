@@ -211,7 +211,7 @@ function patched(source, uniforms, options = {}) {
 }
 
 const linear = (rgb, fallback) => ({ value: new THREE.Color().setRGB(...(rgb ?? fallback).slice(0, 3), THREE.SRGBColorSpace) });
-const tex = (name) => ({ value: textures[name] });
+export const tex = (name) => ({ value: textures[name] });
 const made = new Map();
 let known = {};
 /** Surfaces that the game does not have: what the other settlements are built of. */

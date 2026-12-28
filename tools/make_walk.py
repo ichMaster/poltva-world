@@ -20,7 +20,7 @@ GAME = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "poltva"
 OUT = ROOT / "web" / "walk" / "assets"
 
 MODELS = ("hall_structure", "hall_tiers", "hall_props", "hall_boards", "figure", "lamp", "oil_lantern", "sych_things",
-          "hanging_loads", "basket", "small_things", "zone_4_supper", "sluice_works_gates", "left_behind")
+          "hanging_loads", "basket", "small_things", "zone_4_supper", "sluice_works_gates", "left_behind", "player_things")
 TEXTURES = ("brick_relief", "slab_relief", "wood_grain", "wall_stains", "wall_runs", "surface_noise", "surface_relief",
             "cloth_weave", "water_trickle")
 SOUNDS = ("ambience_canal", "ambience_crowd", "ambience_trickle", "ambience_wind", "ambience_rush", "wheel_rattle",
@@ -28,7 +28,10 @@ SOUNDS = ("ambience_canal", "ambience_crowd", "ambience_trickle", "ambience_wind
           *(f"ambience_drop_water_{n}" for n in range(1, 6)), *(f"ambience_drop_stone_{n}" for n in range(1, 5)),
           *(f"ambience_creak_{n}" for n in range(1, 5)), *(f"ambience_hammer_{n}" for n in (1, 2)), *(f"ambience_chain_{n}" for n in range(1, 4)),
           *(f"ambience_gurgle_{n}" for n in range(1, 4)), *(f"ambience_pot_{n}" for n in range(1, 4)), *(f"ambience_paddle_{n}" for n in range(1, 4)),
-          *(f"ambience_cough_{n}" for n in range(1, 4)), *(f"ambience_shuffle_{n}" for n in range(1, 4)), "ambience_rain", "ambience_whispers", "bell")
+          *(f"ambience_cough_{n}" for n in range(1, 4)), *(f"ambience_shuffle_{n}" for n in range(1, 4)), "ambience_rain", "ambience_whispers", "bell",
+          "crank", "lamp_click_1", "lamp_click_2", "load_splash", "breath_strained", "breath_gasp_1", "breath_gasp_2", "map_fold", "map_unfold", "stove",
+          "winch", "overflow", "dam_flood", "sluice_groan", "wheel_rusted", "rope_creak_1", "rope_creak_2", *(f"swim_{n}" for n in range(1, 4)),
+          *(f"step_water_{n}" for n in range(1, 6)), *(f"step_metal_{n}" for n in range(1, 6)), *(f"ambience_call_{n}" for n in range(1, 5)))
 HALL_AT = (-160, 319)      # Dry Ford on the map
 
 
@@ -51,10 +54,10 @@ def materials() -> dict:
     return found
 
 
-def rivers() -> tuple[list[dict], dict]:
+def rivers() -> tuple[list[dict], dict, list[float]]:
     """The waters one walks along, as points in the frame of the hall: z along its canal, down the river, x to the left of
     that way. The first one is the river itself, from the springs to the end of the tunnels; the others leave it or each
-    other at a place given and are drawn away from it. With them the places of the map in the same frame."""
+    other at a place given and are drawn away from it. With them the places of the map in the same frame, and the way to the north."""
     channels = json.loads((ROOT / "data" / "channels.json").read_text(encoding="utf-8"))["channels"]
     world = json.loads((ROOT / "data" / "world.json").read_text(encoding="utf-8"))
     line = {name: [tuple(p) for p in c["points"]] for name, c in channels.items()}
@@ -80,7 +83,7 @@ def rivers() -> tuple[list[dict], dict]:
     points = drawn[0][2]
     points[points.index(b):points.index(b)] = [(mx + dx * d, my + dy * d) for d in (-90, -60, -30, 0, 30, 60, 90)]
     found = [{"id": name, "leaves": leaves and [leaves[0], *local(leaves[1])], "points": [local(p) for p in points]} for name, leaves, points in drawn]
-    return found, {p["id"]: local(p["at"]) for p in world["places"]}
+    return found, {p["id"]: local(p["at"]) for p in world["places"]}, [round(dx, 5), round(dy, 5)]
 
 
 def main() -> None:
@@ -93,8 +96,8 @@ def main() -> None:
         shutil.copyfile(GAME / "audio" / "effects" / f"{name}.wav", OUT / f"{name}.wav")
     (OUT / "materials.json").write_text(json.dumps(materials(), indent=1), encoding="utf-8")
     layout = json.loads((GAME / "level" / "hall_layout.json").read_text(encoding="utf-8"))
-    waters, places = rivers()
-    route = {"source": "© OpenStreetMap contributors, ODbL 1.0", "rivers": waters, "places": places,
+    waters, places, north = rivers()
+    route = {"source": "© OpenStreetMap contributors, ODbL 1.0", "north": north, "rivers": waters, "places": places,
              "lamps": [p for group in layout["lamps"].values() for p in group]}
     (OUT / "route.json").write_text(json.dumps(route, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(list(OUT.iterdir()))} files, {sum(f.stat().st_size for f in OUT.iterdir()) / 1e6:.0f} MB in {OUT}")

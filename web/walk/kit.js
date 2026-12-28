@@ -19,7 +19,7 @@ export const mat = (name) => {
 
 /** What one can walk on and what stands in the way, in the frame of its unit. */
 export class Ground {
-  constructor() { this.floors = []; this.cells = new Map(); this.box = [Infinity, -Infinity, Infinity, -Infinity]; }
+  constructor() { this.floors = []; this.masses = []; this.cells = new Map(); this.box = [Infinity, -Infinity, Infinity, -Infinity]; }
 
   floor(m, x0, x1, z0, z1, y, { to = y, along = "z" } = {}) {
     const e = m.elements, c = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]);
@@ -71,6 +71,12 @@ export class Ground {
     return false;
   }
 
+  /** What stands in the water: quays, piers, walls of basins. It matters only to whoever is in it. */
+  mass(m, w, h, d) {
+    const e = m.elements, y0 = e[13] - h / 2, y1 = e[13] + h / 2;
+    if (Math.abs(e[5]) > 0.985 && y0 < 0.15 && y1 > -1.15) this.masses.push({ x0: -w / 2, x1: w / 2, z0: -d / 2, z1: d / 2, cos: e[0], sin: e[8], tx: e[12], tz: e[14], y0, y1 });
+  }
+
   /** Marks a box that stands upright; a leaning one is marked by its eight corners. */
   solid(m, w, h, d) {
     const e = m.elements, upright = Math.abs(e[5]) > 0.985;
@@ -106,6 +112,7 @@ export class Kit {
     this.group = new THREE.Group(); this.group.position.set(x, 0, z); this.group.rotation.y = turn;
     this.m = new THREE.Matrix4(); this.kept = []; this.buckets = new Map(); this.into = this.group;
     this.ground = new Ground(); this.lights = []; this.updates = []; this.people = []; this.reads = []; this.acts = []; this.whens = []; this.sounds = []; this.own = [];
+    this.waters = []; this.currents = []; this.glooms = [];
     this.seed = (Math.abs(Math.floor(seed * 7919)) % 2147483000) + 1; for (let n = 0; n < 5; n++) this.rnd();
   }
 
@@ -185,7 +192,9 @@ export class Kit {
         if (sign > 0) b.i.push(start, start + 1, start + 2, start, start + 2, start + 3); else b.i.push(start, start + 2, start + 1, start, start + 3, start + 2);
       }
     }
-    if (solid && !this.hold) this.ground.solid(full, w, h, d);
+    if (this.hold) return;
+    if (solid) this.ground.solid(full, w, h, d);
+    if (w >= 0.25 && d >= 0.25) this.ground.mass(full, w, h, d);
   }
 
   /** Any geometry, with its UV in metres where the material is laid. */
@@ -219,6 +228,7 @@ export class Kit {
     }
     const lay = along === "x" ? { rz: rz + Math.PI / 2, rx, ry } : along === "z" ? { rx: rx + Math.PI / 2, ry, rz } : { rx, ry, rz };
     this.put(g, m, x, y, z, { ...lay, solid });
+    const r = Math.max(r0, r1); if (along === "y" && r > 0.14 && !open && !this.hold) this.ground.mass(full, r * 1.7, h, r * 1.7);
   }
 
   ball(m, r, x, y, z, { sx = 1, sy = 1, sz = 1, seg = 10 } = {}) { this.put(shape(`b${seg}`, () => new THREE.SphereGeometry(1, seg, Math.ceil(seg * 0.7))), m, x, y, z, { sx: r * sx, sy: r * sy, sz: r * sz }); }
@@ -283,11 +293,40 @@ export class Kit {
     return o;
   }
 
-  water(x0, x1, z0, z1, y, { colour, way = 1, speed = 1, s = 0, along = "z" } = {}) {
+  /** Water with a level face. bed: how high its ground is; null where it is only a thing to look at, as in a tub. */
+  water(x0, x1, z0, z1, y, { colour, way = 1, speed = 1, s = 0, along = "z", bed = BED_Y } = {}) {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 2, Math.max(1, Math.ceil((z1 - z0) / 6))); g.rotateX(-Math.PI / 2);
     const u = g.attributes.uv, p = g.attributes.position;
     for (let n = 0; n < u.count; n++) { const X = p.getX(n) + (x0 + x1) / 2, Z = p.getZ(n) + (z0 + z1) / 2; if (along === "z") u.setXY(n, Z + s, X); else u.setXY(n, X + s, Z); }
-    return this.mesh(g, waterMaterial(colour, way, speed), (x0 + x1) / 2, y, (z0 + z1) / 2);
+    const mesh = this.mesh(g, waterMaterial(colour, way, speed), (x0 + x1) / 2, y, (z0 + z1) / 2);
+    if (bed !== null && !this.hold) this.waters.push({ ...this.area(x0, x1, z0, z1), mesh, bed });
+    return mesh;
+  }
+
+  /** A rectangle of the present frame, to be asked with `within` for a place of the unit. */
+  area(x0, x1, z0, z1) { const e = this.m.elements; return { x0, x1, z0, z1, cos: e[0], sin: e[8], tx: e[12], tz: e[14] }; }
+
+  /** Water that pulls whoever is in it: metres a second along x and z of the present frame. */
+  current(x0, x1, z0, z1, vx, vz) { const e = this.m.elements; this.currents.push({ ...this.area(x0, x1, z0, z1), vx: e[0] * vx + e[8] * vz, vz: e[2] * vx + e[10] * vz }); }
+
+  /** Where no light of the room reaches: without a lamp of one's own nothing is seen there. y0, y1: from which height to which. */
+  gloom(x0, x1, z0, z1, y0 = -5, y1 = 20) { this.glooms.push({ ...this.area(x0, x1, z0, z1), y0, y1 }); }
+
+  /** Cuts a hole into what has been built of a material so far, over a rectangle of the present frame and between two heights. */
+  cut(m, x0, x1, z0, z1, y0 = -Infinity, y1 = Infinity) {
+    const b = this.buckets.get(mat(m)); if (!b) return;
+    const e = this.m.clone().invert().elements, old = b.i, size = [[b.p, 3], [b.n, 3], [b.u, 2], ...(b.c ? [[b.c, 4]] : [])]; b.i = [];
+    const at = (k) => { const x = b.p[k * 3], y = b.p[k * 3 + 1], z = b.p[k * 3 + 2]; return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
+    const between = (p, q, t) => { const n = b.p.length / 3; for (const [list, w] of size) for (let c = 0; c < w; c++) list.push(list[p.k * w + c] + (list[q.k * w + c] - list[p.k * w + c]) * t); return { k: n, v: p.v.map((a, c) => a + (q.v[c] - a) * t) }; };
+    // the part of a polygon on one side of a plane, and what is left of it on the other
+    const split = (poly, axis, value, sign) => { const out = [], rest = []; poly.forEach((p, n) => { const q = poly[(n + 1) % poly.length], a = (p.v[axis] - value) * sign, c = (q.v[axis] - value) * sign; (a > 0 ? out : rest).push(p); if (a > 0 !== c > 0) { const m = between(p, q, a / (a - c)); out.push(m); rest.push(m); } }); return [out, rest]; };
+    const keep = (poly) => { for (let n = 1; n < poly.length - 1; n++) b.i.push(poly[0].k, poly[n].k, poly[n + 1].k); };
+    for (let n = 0; n < old.length; n += 3) {
+      const tri = [0, 1, 2].map((c) => ({ k: old[n + c], v: at(old[n + c]) })), X = tri.map((p) => p.v[0]), y = tri.reduce((a, p) => a + p.v[1], 0) / 3, Z = tri.map((p) => p.v[2]);
+      if (Math.max(...X) <= x0 || Math.min(...X) >= x1 || Math.max(...Z) <= z0 || Math.min(...Z) >= z1 || y < y0 || y > y1) { b.i.push(old[n], old[n + 1], old[n + 2]); continue; }
+      let poly = tri;
+      for (const [axis, value, sign] of [[0, x0, -1], [0, x1, 1], [2, z0, -1], [2, z1, 1]]) { const [out, rest] = split(poly, axis, value, sign); if (out.length > 2) keep(out); poly = rest; if (poly.length < 3) break; }
+    }
   }
 
   /** The same along a bend, in the material of the water. */
@@ -461,7 +500,10 @@ export class Kit {
   /** Something that happens once when one comes near, and again after one was away for long. */
   when(x, y, z, reach, does) { this.whens.push({ pos: this.spot(x, y, z), reach, does }); }
 
-  sound(name, x, y, z, volume = 0.5, reach = 14, every = null) { this.sounds.push({ name, pos: this.spot(x, y, z), volume, reach, every }); }
+  /** A sound at a place. every: [least, most] seconds between single sounds, else it goes on all the time. half: at so
+   *  many metres it has half its loudness and is still heard far off, else it dies away towards its reach. run: [least, most, gap], so many
+   *  single sounds in a row, as of steps or blows. */
+  sound(name, x, y, z, volume = 0.5, reach = 14, every = null, { half = 0, run = null, pitch } = {}) { const s = { name, pos: this.spot(x, y, z), volume, reach, every, half, run, pitch }; this.sounds.push(s); return s; }
   update(does) { this.updates.push(does); }
 
   // ---- the end ----
@@ -480,6 +522,9 @@ export class Kit {
 
   finish() {
     this.flush(); this.group.updateMatrixWorld(true);
+    // a light is there only where one can see what shines: a lamp, a fire, an open hatch
+    if (!this.lived) this.lights = this.lights.filter((l) => l.day || l.power < 4 || (this.halos ?? []).some((h) => h.position.distanceTo(l.pos) < 1.9 && h.parent === this.group));
+    this.hatches = this.lights.filter((l) => l.day).length; this.lamps = this.lights.length - this.hatches;
     // what the walker compares with is in the world
     const out = (p) => new THREE.Vector3(p.x * this.cos + p.z * this.sin + this.x, p.y, -p.x * this.sin + p.z * this.cos + this.z);
     for (const list of [this.lights, this.people, this.reads, this.acts, this.sounds, this.whens]) for (const x of list) { x.near = x.pos; x.pos = out(x.pos); }
@@ -491,6 +536,9 @@ export class Kit {
   /** A place of the world in the frame of the unit. */
   inside(x, z) { const dx = x - this.x, dz = z - this.z; return [dx * this.cos - dz * this.sin, dx * this.sin + dz * this.cos]; }
 }
+
+/** Is a place of the unit in an area? */
+export const within = (a, x, z, more = 0) => { const dx = x - a.tx, dz = z - a.tz, u = a.cos * dx - a.sin * dz, w = a.sin * dx + a.cos * dz; return u > a.x0 - more && u < a.x1 + more && w > a.z0 - more && w < a.z1 + more; };
 
 const UP = new THREE.Vector3(0, 1, 0), WOODS = new Set(["wood", "wood_dark", "oak", "oak_black", "rotten"]), shapes = new Map();
 const shape = (key, make) => { if (!shapes.has(key)) shapes.set(key, make()); return shapes.get(key); };

@@ -167,13 +167,36 @@ export function lamps(k, room, list, o = {}) {
 export const sign = (k, room, words, z, y, height = 0.7) => k.text(words, room.x1 - 0.03, y, z, { ry: -R, height });
 export { BED_Y, PATH_Y, R };
 
-/** A grating to the street in the vault over x, z, with what light there is above. */
+/** An open hatch to the street in the vault over x, z: the vault is cut there, over it stands a shaft of brick with a
+ *  grating, and above that is the sky. What light comes down is that of the hour. */
 export function shaft(k, room, x, z, day, { w = 1.5, power = 1, bars = "rust", wall = room.wall ?? "brick" } = {}) {
-  const mid = (room.x1 - room.x0) / 2, half = (room.x1 + room.x0) / 2, top = room.spring + (room.roof === "flat" ? 0 : room.rise * Math.sqrt(1 - (Math.min(half, Math.abs(x - mid) + w / 2) / half) ** 2)) - 0.12, h = 2.2;
-  for (const [a, b, c, d] of [[w + 0.4, 0.2, 0, -w / 2 - 0.1], [w + 0.4, 0.2, 0, w / 2 + 0.1], [0.2, w, -w / 2 - 0.1, 0], [0.2, w, w / 2 + 0.1, 0]]) k.box(wall, a, h, b, x + c, top + h / 2, z + d);
-  for (let n = 0; n < 7; n++) k.box(bars, 0.04, 0.06, w, x - w / 2 + (n + 0.5) * w / 7, top + 0.12, z); k.box(bars, w, 0.05, 0.05, x, top + 0.17, z);
-  k.box(skyMaterial([0.5, 0.56, 0.62].map((v) => v * (0.1 + day * 1.5))), w, 0.02, w, x, top + h - 0.1, z);
-  k.halo(x, top - 0.15, z, w * 2.6, 0.1 + day * 0.25, 0xa9c0d6); k.light(x, top - 1.2, z, (7 + day * 22) * power, 17, 0xb4c8da, false);
+  const mid = (room.x1 - room.x0) / 2, half = (room.x1 + room.x0) / 2, roof = room.roof ?? "vault", height = (a) => room.spring + (roof === "vault" ? room.rise * Math.sqrt(Math.max(0, 1 - ((a - mid) / half) ** 2)) : 0);
+  hatch(k, [room.over ?? wall], x, z, Math.min(height(x - w / 2), height(x + w / 2)), Math.max(height(x - w / 2), height(x + w / 2), Math.abs(x - mid) < w / 2 ? height(mid) : 0), day, { w, power, bars, wall });
+}
+/** The hatch itself. through: the materials it is cut into; low, high: where the vault is over its two edges. */
+export function hatch(k, through, x, z, low, high, day, { w = 1.5, power = 1, bars = "rust", wall = "brick", range = 17, up = 2.4 } = {}) {
+  const foot = low - 0.1, top = high + up, h = top - foot;
+  for (const m of through) k.cut(m, x - w / 2, x + w / 2, z - w / 2, z + w / 2, low - 0.4, high + 0.4);
+  for (const [a, b, c, d] of [[w + 0.4, 0.2, 0, -w / 2 - 0.1], [w + 0.4, 0.2, 0, w / 2 + 0.1], [0.2, w, -w / 2 - 0.1, 0], [0.2, w, w / 2 + 0.1, 0]]) k.box(wall, a, h, b, x + c, foot + h / 2, z + d);
+  for (let n = 0; n < 7; n++) k.box(bars, 0.04, 0.06, w, x - w / 2 + (n + 0.5) * w / 7, top - 0.7, z); k.box(bars, w, 0.05, 0.05, x, top - 0.65, z);
+  for (let y = foot + 0.35; y < top - 0.8; y += 0.32) k.box("iron", 0.34, 0.03, 0.03, x, y, z - w / 2 + 0.09);   // the rungs of the one who cleans it
+  k.box(skyMaterial([0.5, 0.56, 0.62].map((v) => v * (0.035 + day * 2.4))), w, 0.02, w, x, top - 0.02, z);
+  if (day > 0.04) { beam(k, x, z, w * 0.94, foot + h * 0.8, PATH_Y, day * 0.085 * Math.min(1.3, power)); k.halo(x, foot + 0.1, z, w * 2, day * 0.16, 0xa9c0d6); }
+  k.light(x, foot - 0.9, z, (1.6 + day * 27) * power, range, 0xb4c8da, false).day = true;
+}
+/** Daylight that stands in the damp air under a hatch. */
+export function beam(k, x, z, w, y1, y0, strength) {
+  const g = new THREE.CylinderGeometry(w * 0.5, w * 0.8, y1 - y0, 28, 1, true); g.translate(0, (y0 + y1) / 2, 0);
+  k.mesh(g, beamMaterial(strength), x, 0, z).renderOrder = 3;
+}
+const beams = new Map();
+function beamMaterial(strength) {
+  const id = strength.toFixed(3);
+  if (!beams.has(id)) beams.set(id, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uStrength: { value: strength } },
+    vertexShader: "varying vec2 vAt; varying vec3 vSee, vFace; void main() { vAt = uv; vec4 p = modelViewMatrix * vec4(position, 1.0); vSee = -p.xyz; vFace = normalMatrix * normal; gl_Position = projectionMatrix * p; }",
+    // its edges are soft: thin where one looks along a side of it, and gone at the floor
+    fragmentShader: "varying vec2 vAt; varying vec3 vSee, vFace; uniform float uStrength; void main() { float edge = abs(dot(normalize(vFace), normalize(vSee))); gl_FragColor = vec4(vec3(0.62, 0.74, 0.86) * uStrength * pow(edge, 2.5) * smoothstep(0.0, 0.75, vAt.y) * smoothstep(0.0, 1.2, length(vSee)), 1.0); }" }));
+  return beams.get(id);
 }
 const skies = new Map(); export const skyMaterial = (c) => { const id = c.map((v) => v.toFixed(2)).join(); if (!skies.has(id)) skies.set(id, new THREE.MeshBasicMaterial({ color: new THREE.Color(...c) })); return skies.get(id); };
 

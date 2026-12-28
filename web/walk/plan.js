@@ -5,20 +5,22 @@ const room = (id, s, L, x0, x1, more = {}) => ({ id, s, L, x0, x1, spring: 3.2, 
 
 /** A wide arch down to the bed in a side wall, z its middle. */
 const arch = (z, half, spring, rise) => { const row = [[z - half, -1.55]]; for (let n = 0; n <= 20; n++) { const a = Math.PI * (1 - n / 20); row.push([z + Math.cos(a) * half, spring + Math.sin(a) * rise]); } return [...row, [z + half, -1.55]]; };
+/** A smaller one whose foot stands at a height y. */
+export const lip = (z, half, y, spring, rise) => { const row = [[z - half, y]]; for (let n = 0; n <= 18; n++) { const a = Math.PI * (1 - n / 18); row.push([z + Math.cos(a) * half, spring + Math.sin(a) * rise]); } return [...row, [z + half, y]]; };
 
 export const PLAN = {
   trunk: [
     room("persha_voda", -3541, 22, 4.5, 11, { closed: -1, spring: 5.5, rise: 2.7, edge: 1.2, far: 2.4, wall: "whitewash", path: "zone_1_paving", ring: "whitewash", lived: 1, after: "white" }),
     room("fork_horobyna", -1278, 8, 6, 6, { gives: "horobyna", side: -1, far: 2.4, spring: 4.2 }),
     room("fork_soroka", -818, 9, 4, 6, { gives: "soroka", spring: 4.2 }),
-    room("akademiia", -776, 20, 4, 13, { spring: 7.9, rise: 2.6, edge: 1.2, wall: "yellow_brick", lived: 1, bright: 1.3, after: "ashlar" }),
+    room("akademiia", -776, 20, 4, 13, { spring: 7.9, rise: 2.6, edge: 1.2, wall: "yellow_brick", lived: 1, bright: 1.3, deep: 21, doors: [{ z: 5.2, w: 1.1, h: 1.95 }, { z: -4, w: 1.1, h: 1.95 }], after: "ashlar" }),
     room("ostriv", -400, 12, 7.5, 7, { spring: 3.6, rise: 3.8, edge: 1.0, lived: 0.5, bright: 1.1, after: "brick" }),
     room("sukhyi_brid", 0, 27, 9, 9, { hall: true }),
-    room("opera", 343, 22, 7.5, 13, { spring: 8, rise: 3, edge: -3, lived: 1, bright: 1.4, after: "dark" }),
+    room("opera", 343, 22, 7.5, 13, { spring: 8, rise: 3, edge: -3, lived: 1, bright: 1.4, deep: 22.5, doors: [{ z: 8, w: 1.1, h: 1.95 }, { z: -7, w: 1.1, h: 1.95 }], after: "dark" }),
     room("dubova_stelia", 538, 15, 4, 8, { roof: "flat", over: "oak_black", spring: 4.9, edge: 1.1, wall: "zone_1_slabs", lived: 0.4, bright: 1.2, after: "ashlar" }),
     room("fork_klepariv", 1726, 9, 4, 6, { gives: "klepariv", spring: 4.2 }),
     room("pereviz", 2987, 26, 12, 13, { spring: 8, rise: 4, edge: 1, wall: "brick_wall", lived: 1, bright: 1.5, deep: 4, doors: [{ side: -1, mid: 7, outline: arch(7, 6, 2.2, 5) }], after: "egg" }),
-    room("stari_mlyny", 4922, 26, 8, 12, { spring: 8.4, rise: 3, edge: 1, wall: "brick_wall", lived: 1, bright: 1.4, after: "brick" }),
+    room("stari_mlyny", 4922, 26, 8, 12, { spring: 8.4, rise: 3, edge: 1, wall: "brick_wall", lived: 1, bright: 1.4, after: "brick", deep: 25, doors: [{ z: 19.5, w: 1.1, h: 1.95 }, { z: -10.5, w: 1.1, h: 1.95 }] }),
     room("nyzhni_mlyny", 5010, 22, 8, 10, { spring: 6.2, rise: 3, quay: false, wall: "brick_wall", lived: 0.3, bright: 1.4, after: "low" }),
     room("krai", 5897, 14, 5, 7, { closed: 1, spring: 5, rise: 2.6, lived: 0.5, bright: 1.4 }),
     // between them
@@ -56,6 +58,10 @@ export const PLAN = {
     room("klapany", 5240, 8, 4.6, 4.8, { wall: "concrete", spring: 3.6, after: "pipe" }),
     room("slidy", 5460, 6, 4, 4.8, { deep: 7, doors: [{ z: 0, w: 1.1, h: 2 }], roof: "flat", spring: 3.8, wall: "concrete", after: "slab" }),
     room("skrynka", 5670, 6, 4, 4.6, { wall: "yellow_brick", after: "low" }),
+    // where much water arrives
+    room("zalp", -2170, 11, 7.5, 4.8, { spring: 4.7, rise: 2.8, wall: "zone_1_brick_dark", bright: 1.2, after: "brick" }),
+    room("velyka_arka", 2665, 11, 8, 5.6, { spring: 5.4, rise: 3, far: 6.3, wall: "brick_wall", bright: 1.2, deep: 5, doors: [{ side: -1, outline: lip(0, 2.5, 2.45, 3.3, 1.75) }], after: "ashlar" }),
+    room("vodozlyv", 4395, 13, 12, 5.4, { spring: 5.7, rise: 3.6, wall: "zone_1_slabs", bright: 1.2, doors: [-9.5, 0, 9.5].map((z) => ({ side: -1, at: z, half: 2, outline: lip(z, 2, 2.3, 3.9, 1.3) })), after: "egg" }),
   ],
   soroka: [
     room("fork_zalizna", 752, 9, 4, 6, { gives: "zalizna", spring: 4.2 }),
@@ -71,9 +77,10 @@ export const PLAN = {
     room("skhody_vody", 2160, 8, 8, 5, { spring: 4.8, rise: 3, wall: "zone_1_slabs", after: "ashlar" }),
     room("kino", 2360, 7, 5.4, 6, { spring: 4.2, rise: 2, wall: "zone_1_brick_dark", after: "dark" }),
     room("pisok", 2560, 7, 5, 5, { wall: "yellow_brick", after: "low" }),
+    room("zustrich", 1095, 11, 13, 5, { spring: 5.4, rise: 3.2, wall: "yellow_brick", bright: 1.2, after: "ashlar" }),   // much water
   ],
   zalizna: [
-    room("zalizna_voda", 1290, 24, 5, 12.5, { spring: 8.2, rise: 2.4, edge: 1.3, wall: "soot_brick", path: "zone_1_paving", bed: "ochre", lived: 1, bright: 1.7, after: "rust" }), room("rudyi_klyuch", 1350, 7, 4, 6, { closed: 1, spring: 5.2, rise: 2, wall: "soot_brick", path: "zone_1_paving", bed: "ochre", lived: 0.3, bright: 1.4 }),
+    room("zalizna_voda", 1290, 24, 5, 12.5, { spring: 8.2, rise: 2.4, edge: 1.3, wall: "soot_brick", path: "zone_1_paving", bed: "ochre", lived: 1, bright: 1.7, after: "rust", deep: 25, doors: [{ z: 14.2, w: 1.1, h: 1.95 }, { z: -3.8, w: 1.1, h: 1.95 }] }), room("rudyi_klyuch", 1350, 7, 4, 6, { closed: 1, spring: 5.2, rise: 2, wall: "soot_brick", path: "zone_1_paving", bed: "ochre", lived: 0.3, bright: 1.4 }),
     // between them
     room("ventyli", 220, 7, 5, 4.8, { spring: 3.8, wall: "soot_brick", after: "rust" }),
     room("vuhillia", 430, 6, 4, 4.6, { deep: 7, doors: [{ z: 0, w: 1.5, h: 2.1 }], wall: "soot_brick", after: "low" }),
@@ -82,11 +89,12 @@ export const PLAN = {
     room("lantsiuhy", 1060, 8, 8, 4.8, { spring: 4.6, rise: 3, wall: "soot_brick", bed: "ochre", bright: 1.2, after: "dark" }),
   ],
   klepariv: [
-    room("brovarnia", 500, 24, 4, 13, { spring: 8.2, rise: 2.4, edge: 1.2, wall: "brick_wall", lived: 1, bright: 1.4, deep: 12, doors: [{ z: 6.4, w: 1.3, h: 2.1 }], after: "low" }), room("rohatka", 1150, 15, 4, 10, { closed: 1, spring: 5.6, rise: 2.6, wall: "brick_wall", lived: 0.3, bright: 1.4 }),
+    room("brovarnia", 500, 24, 4, 13, { spring: 8.2, rise: 2.4, edge: 1.2, wall: "brick_wall", lived: 1, bright: 1.4, deep: 22.5, doors: [{ z: 6.4, w: 1.3, h: 2.1 }, { z: -10.9, w: 1.1, h: 1.95 }], after: "low" }), room("rohatka", 1150, 15, 4, 10, { closed: 1, spring: 5.6, rise: 2.6, wall: "brick_wall", lived: 0.3, bright: 1.4 }),
     // between them
     room("laznia", 240, 7, 5.4, 4.8, { wall: "tiles", after: "white" }),
     room("lodivnia", 730, 6, 4, 4.6, { deep: 8, doors: [{ z: 0, w: 1.3, h: 2.1 }], wall: "whitewash", after: "brick" }),
     room("sukha", 930, 6, 4, 4.6, { deep: 6, doors: [{ z: 0, w: 1.1, h: 2.1 }], wall: "brick_wall", bright: 0.9, after: "dark" }),
+    room("proryv", 1035, 9, 5.4, 5.2, { spring: 4.3, rise: 2.6, wall: "brick_wall", bright: 1.2, after: "dark" }),   // much water
   ],
   horobyna: [
     room("horobyna", 560, 18, 4, 11, { closed: 1, spring: 6, rise: 2.4, wall: "concrete", lived: 0.3, bright: 1.4 }),
@@ -124,4 +132,5 @@ export const NAMES = {
   vuhillia: { name: "Вугілля", kind: "find" }, bunker_dzvinok: { name: "Вузол «Вишня»", kind: "find" }, zavisy: { name: "Іржаві завіси", kind: "find" }, lantsiuhy: { name: "Ланцюги", kind: "find" },
   laznia: { name: "Лазня", kind: "find" }, lodivnia: { name: "Льодівня", kind: "find" }, sukha: { name: "Суха кімната", kind: "find" }, harderob: { name: "Гардероб", kind: "find" },
   karusel: { name: "Карусель", kind: "find" },
+  zalp: { name: "Залп", kind: "find" }, velyka_arka: { name: "Велика арка", kind: "find" }, vodozlyv: { name: "Водозлив", kind: "find" }, zustrich: { name: "Дві води", kind: "find" }, proryv: { name: "Прорив", kind: "find" },
 };

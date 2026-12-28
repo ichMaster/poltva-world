@@ -1,15 +1,16 @@
 // Where pipes meet and where the water was held back: collectors and sluices on the way between the settlements. Nobody
 // keeps them. One gate can still be turned by hand; it moves the water of its own basin and not the river.
 
+import { boil, foam, force, mist, spray, stream, thunder } from "./cascade.js";
 import { BED_Y, PATH_Y } from "./river.js";
 import { boat, climb, R, shaft, skyMaterial } from "./parts.js";
 import { barrel, bed, bench, bottle, bucket, chain, crate, gauge, heap, pipe, plank, post, stool, table, tools, wheel } from "./things.js";
 
 const Y = PATH_Y, V2 = (a, n) => Array.from({ length: n }, (_, i) => a + i);
 /** The end of a pipe in the far wall, and what comes out of it. */
-function mouth(k, room, y, z, r, level, { dry = false, m = "zone_1_slabs", drip = false } = {}) {
-  k.sub(-room.x0, y, z, R, () => { k.cyl(m, r + 0.16, r + 0.16, 0.24, 0, 0, 0, { along: "z", seg: 26 }); k.cyl("darkness", r, r, 0.25, 0, 0, 0.004, { along: "z", seg: 26 }); if (dry) return; k.fall(drip ? 0.12 : r * 1.25, -r * 0.45, level - y, 0, 0.14, { out: drip ? 0.1 : 0.25 + r * 0.35 }); });
-  if (!dry && !drip) k.cyl("oyster", r * 0.9, r * 0.9, 0.012, -room.x0 + 0.75 + r * 0.3, level + 0.006, z, { seg: 18 });
+function mouth(k, room, y, z, r, level, { dry = false, m = "zone_1_slabs", drip = false, much = 1 } = {}) {
+  let out = 0; k.sub(-room.x0, y, z, R, () => { k.cyl(m, r + 0.16, r + 0.16, 0.24, 0, 0, 0, { along: "z", seg: 26 }); k.cyl("darkness", r, r, 0.25, 0, 0, 0.004, { along: "z", seg: 26 }); if (dry) return; if (drip) k.fall(0.12, -r * 0.45, level - y, 0, 0.14, { out: 0.1 }); else out = stream(k, 0, -r * 0.3, 0.08, 0, { w: r * 1.8, h: r * 1.1 * much, v: 1.3 + r * 1.7 * much, to: level - y - 0.25, e: 2.8, spread: 0.35, lumps: 0.14, around: 18 }); });
+  if (out) { const x = -room.x0 + 0.1 + out; boil(k, x, level, z, r * 1.7, r * 1.8, r * 0.55 * much); spray(k, x, level + 0.15, z, { n: 90 * r | 0, wide: r * 0.6, deep: r * 0.7, up: 2 + r * 1.6 * much, out: 1.2 }); }
 }
 const plate = (k, room, words, z, y, height = 0.2) => { const n = words.split("\n").length; k.box("paint:0.12,0.2,0.32", 0.02, n * height * 1.35 + 0.08, Math.max(...words.split("\n").map((l) => l.length)) * height * 0.52 + 0.16, room.x1 - 0.02, y, z); k.text(words, room.x1 - 0.035, y, z, { ry: -R, height, colour: "#d8d6c6", worn: 0.5 }); };
 const chalk = (k, room, words, z, y, height = 0.13, o = {}) => k.text(words, room.x1 - 0.03, y, z, { ry: -R, height, hand: true, ...o });
@@ -17,12 +18,13 @@ const chalk = (k, room, words, z, y, height = 0.13, o = {}) => k.text(words, roo
 // ---- five pipes ----
 export function* kolektor_piat(k, room, about) {
   const { x0, x1, L } = room, low = about.level; k.shell();
-  [[5.2, -5.6, 0.62], [2.0, -3.0, 0.95], [3.7, 0.2, 0.8], [1.6, 3.4, 0.7], [4.9, 5.8, 0.55]].forEach(([y, z, r], n) => { mouth(k, room, y, z, r, low, { dry: n === 4, m: n % 2 ? "zone_1_slabs" : "rust" }); k.text(String(n + 1), -x0 + 0.03, y + r + 0.42, z, { ry: R, height: 0.36, colour: "#cfcab4" }); });
+  [[5.2, -5.6, 0.62], [2.0, -3.0, 0.95], [3.7, 0.2, 0.8], [1.6, 3.4, 0.7], [4.9, 5.8, 0.55]].forEach(([y, z, r], n) => { mouth(k, room, y, z, r, low, { dry: n === 4, much: force(about), m: n % 2 ? "zone_1_slabs" : "rust" }); k.text(String(n + 1), -x0 + 0.03, y + r + 0.42, z, { ry: R, height: 0.36, colour: "#cfcab4" }); });
   // an iron gallery along the pipes, with a ladder from the path
   k.box("rust", 0.9, 0.05, 2 * L - 1, x1 - 0.5, 3.1, 0); k.floor(x1 - 0.9, x1 - 0.1, -L + 0.8, L - 0.8, 3.13); k.rail(x1 - 0.95, -L + 0.6, x1 - 0.95, L - 2.2, 3.13, { m: "rust", iron: true }); k.ladder(x1 - 1.35, L - 2.2, Y, 3.13, { iron: true }); k.floor(x1 - 1.7, x1 - 0.6, L - 1.9, L - 1.1, 3.13); k.box("rust", 1.2, 0.05, 1.1, x1 - 1.4, 3.1, L - 1.55);
   for (let z = -L + 1; z < L; z += 2.4) k.box("rust", 0.9, 0.06, 0.06, x1 - 0.45, 2.85, z, { rz: 0.5 });
   table(k, x1 - 0.5, -2.4, 0.6, 1.2, { y: Y }); k.box("paper", 0.24, 0.02, 0.32, x1 - 0.5, Y + 0.79, -2.4, { ry: 0.3 }); k.read("kolektor_piat", x1 - 0.7, 1.2, -2.4); plate(k, room, "КОЛЕКТОР 5\nСКЛАВ «СХІД»", -5, 2.0, 0.24);
-  shaft(k, room, 0.5, 0, about.day, { w: 1.6, power: 1.2 }); k.sound("ambience_rush", -x0 + 1, 1, 0, 0.75, 26); k.sound("ambience_gurgle_", -x0, 1, 3, 0.4, 16, [5, 14]); k.light(-x0 + 3, 4.4, 0, 9, 14, 0xa9c4c8, false); yield;
+  shaft(k, room, 0.5, 0, about.day, { w: 1.6, power: 1.2 }); foam(k, room, about, -4, { long: 45, dense: 0.95, speed: 1.2 }); mist(k, -x0 + 2.4, low + 0.6, -0.5, { n: 18, wide: 1, deep: 4.5, up: 0.4, vx: 0.3, strength: 0.09 }); k.current(-x0, 1, -L, L, 0.3, 1.0);
+  thunder(k, -x0 + 1.5, 0.8, -1, { roar: 0.5, spray: 0.6, about }); k.sound("ambience_rush", -x0 + 1, 1, 0, 2.2, 45); k.sound("ambience_gurgle_", -x0, 1, 3, 1.2, 20, [5, 14]); k.light(-x0 + 3, 4.4, 0, 9, 14, 0xa9c4c8, false); yield;
 }
 
 // ---- stop logs of oak ----
@@ -63,7 +65,7 @@ export function* zasuvka(k, room, about) {
   for (const e of [-0.95, 0.95]) k.box("iron", 0.3, 3.3, 0.14, dam, 1.6, e); k.box("iron", 0.3, 0.2, 2.1, dam, 3.3, 0); k.cyl("small_things_steel", 0.05, 0.05, 1.8, dam, 2.7, 0, { seg: 8 });
   const leaf = k.part(dam, 0.62, 0, () => { k.box("rust", 0.08, 1.25, 1.75, 0, 0, 0); for (const v of [-0.45, 0, 0.45]) k.box("iron", 0.16, 0.08, 1.75, 0, v, 0); k.cyl("small_things_steel", 0.04, 0.04, 2.0, 0, 1.4, 0, { seg: 8 }); }), hand = k.part(dam + 0.35, top + 1.0, -1.5, () => { wheel(k, 0, 0, 0, 0.42, { m: "iron", spokes: 6, thick: 0.045 }); k.cyl("iron", 0.03, 0.03, 0.18, 0.1, 0.36, 0, { along: "x", seg: 8 }); });
   k.box("iron", 0.16, 1.0, 0.16, dam, top + 0.5, -1.5); k.box("iron", 0.3, 0.3, 0.34, dam, top + 1.0, -1.5); k.cyl("iron", 0.04, 0.04, 1.5, dam, top + 1.05, -0.8, { along: "z", seg: 8 }); 
-  const basin = k.water(-x0, dam - 0.28, -L, L, s.water, { colour: 0x16211f, speed: 0.15 }), spill = k.fall(1.7, bottom + 0.35, low, dam + 0.34, 0, { ry: R, out: 0.32 });
+  const basin = k.water(-x0, dam - 0.28, -L, L, s.water, { colour: 0x16211f, speed: 0.15, bed: bottom }), spill = k.fall(1.7, bottom + 0.35, low, dam + 0.34, 0, { ry: R, out: 0.32 });
   // up from the path, across, and along the wall
   climb(k, 2.0, -5.0, 1, Y, top + 0.04, { w: 1.0 }); k.deck(1.35, 2.65, -4.1, -2.2, top + 0.04, { m: "wood", inset: 0.06 }); k.deck(dam - 0.55, 1.6, -3.4, -2.2, top + 0.04, { m: "wood", across: "z", inset: 0.06 }); k.deck(dam - 0.6, dam + 0.75, -3.4, 4.2, top + 0.04, { m: "wood", inset: 0.06 });
   k.rail(dam + 0.7, -3.4, 1.5, -3.4, top + 0.04); k.rail(dam + 0.75, -2.2, 1.4, -2.2, top + 0.04); k.rail(dam - 0.55, -3.3, dam - 0.55, 4.1, top + 0.04, { iron: true, m: "rust" }); k.rail(2.62, -4.0, 2.62, -2.25, top + 0.04); for (const [x, z] of [[1.45, -2.4], [2.55, -2.4], [-1.4, -2.8]]) k.cyl("wood_dark", 0.08, 0.09, top - BED_Y, x, (top + BED_Y) / 2 - 0.05, z, { seg: 8 });
@@ -148,7 +150,7 @@ export function* try_arky(k, room, about) {
     k.sub(-x0, 0, z, R, () => {
       const r = 1.9, line = V2(0, 17).map((i) => { const a = Math.PI * (1 - i / 16); return [Math.cos(a) * r, 1.6 + Math.sin(a) * r]; }); for (const [i, [u, v]] of line.entries()) k.box("zone_1_slabs", 0.42, 0.42, 0.4, u * 1.1, 1.6 + (v - 1.6) * 1.1, 0.05, { rz: Math.PI * (0.5 - i / 16) }); for (const e of [-1, 1]) k.box("zone_1_slabs", 0.42, 3.2, 0.4, e * r * 1.1, 0.05, 0.05); k.put(archShape(k, r), "darkness", 0, 0, 0.02);
       for (let i = 0; i < 4; i++) k.box("zone_1_slabs", 2 * r, 0.3, 0.7, 0, low + 0.62 - i * 0.24, 0.35 + i * 0.55); k.text(words, 0, 4.25, 0.03, { height: 0.42, colour: "#b9b49c" }); });
-    for (let i = 0; i < 4; i++) { const w = k.water(-x0 + 0.05 + i * 0.55, -x0 + 0.72 + i * 0.55, z - 1.85, z + 1.85, low + 0.8 - i * 0.24, { colour, along: "x", speed: 1.5 }); if (i < 3) k.fall(3.7, low + 0.8 - i * 0.24, low + 0.56 - i * 0.24, -x0 + 0.74 + i * 0.55, z, { ry: R, out: 0.05 }); }
+    for (let i = 0; i < 4; i++) { const w = k.water(-x0 + 0.05 + i * 0.55, -x0 + 0.72 + i * 0.55, z - 1.85, z + 1.85, low + 0.8 - i * 0.24, { colour, along: "x", speed: 1.5, bed: null }); if (i < 3) k.fall(3.7, low + 0.8 - i * 0.24, low + 0.56 - i * 0.24, -x0 + 0.74 + i * 0.55, z, { ry: R, out: 0.05 }); }
   });
   for (let n = 0; n < 3; n++) { k.box("wood_dark", 0.3, 0.05, 0.7, x1 - 0.3, 1.3, -1 + n * 1.0); k.sub(x1 - 0.3, 1.33, -1 + n, 0, () => { k.cyl("glass", 0.09, 0.09, 0.26, 0, 0.13, 0, { seg: 14, open: true }); k.cyl(["paint:0.4,0.13,0.05", "paint:0.04,0.05,0.06", "paint:0.6,0.6,0.52"][n], 0.08, 0.08, 0.2, 0, 0.11, 0, { seg: 14 }); }); } k.read("try_arky", x1 - 0.5, 1.4, 0, 1.9); chalk(k, room, "пити середню.\nсередню не пити", 2.8, 1.7, 0.16);
   k.sound("ambience_rush", -x0 + 1, 0.4, 0, 0.6, 24); shaft(k, room, -1.5, -3, about.day, { w: 1.5, power: 1.3 }); shaft(k, room, -1.5, 4.6, about.day, { w: 1.5, power: 1.3 }); k.lamp(3, room.spring + room.rise * 0.85, 0, { rope: 1.8 }); for (const z of [-6, 0, 6]) k.light(-x0 + 2.6, 2.9, z, 12, 9, 0xd8dccc, false); yield;
@@ -158,7 +160,7 @@ function archShape(k, r) { const p = [], n = 16; for (let i = 0; i < n; i++) { c
 // ---- steps the water comes down ----
 export function* skhody_vody(k, room, about) {
   const { x0, x1, L } = room, low = about.level, n = 9; k.shell();
-  for (let i = 0; i < n; i++) { const y = low + 0.12 + (n - i) * 0.36, x = -x0 + i * 0.62; k.box("zone_1_slabs", 0.66, y - BED_Y, 2 * L - 1.4, x + 0.33, (y + BED_Y) / 2, 0); k.water(x, x + 0.64, -L + 0.8, L - 0.8, y + 0.03, { colour: 0x232b26, along: "x", speed: 1.4 }); k.fall(2 * L - 1.7, y + 0.03, y - 0.34, x + 0.67, 0, { ry: R, out: 0.05 }); }
+  for (let i = 0; i < n; i++) { const y = low + 0.12 + (n - i) * 0.36, x = -x0 + i * 0.62; k.box("zone_1_slabs", 0.66, y - BED_Y, 2 * L - 1.4, x + 0.33, (y + BED_Y) / 2, 0); k.water(x, x + 0.64, -L + 0.8, L - 0.8, y + 0.03, { colour: 0x232b26, along: "x", speed: 1.4, bed: null }); k.fall(2 * L - 1.7, y + 0.03, y - 0.34, x + 0.67, 0, { ry: R, out: 0.05 }); }
   for (const e of [-1, 1]) { k.box("zone_1_slabs", n * 0.62, 5.4, 0.7, -x0 + n * 0.31, 1.2, e * (L - 0.4)); k.sub(-x0 + n * 0.62 - 0.4, 3.9, e * (L - 0.4), R, () => { k.lathe("zone_1_slabs", [[0, 0], [0.3, 0], [0.22, 0.15], [0.12, 0.3], [0.3, 0.55], [0.34, 0.8], [0.28, 0.82], [0, 0.7]], 0, 0, 0, { seg: 16 }); }); }
   // glasses left on the steps, right side up, each filled by the drops
   for (let i = 0; i < 7; i++) { const z = -2.4 + i * 0.7; k.cyl("glass", 0.04, 0.032, 0.11, 1.32, Y + 0.055, z, { seg: 10, open: true }); k.cyl("paint:0.3,0.36,0.34", 0.036, 0.03, 0.02 + i * 0.012, 1.32, Y + 0.015 + i * 0.006, z, { seg: 10 }); }

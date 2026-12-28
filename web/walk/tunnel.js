@@ -22,14 +22,14 @@ export function tunnel(kit, stretch, a, b, level) {
     for (let s = a; s < b + 1e-6; s += step) rows.push(row(river.section(s, look), s).map(([side, y, v]) => { const [x, z] = river.at(s, side); return [x - kit.x, y, z - kit.z, s - lay, v]; }));
     return rows;
   };
-  kit.strip(k.wall, ribbon((p) => {
-    const row = [[-p.half, BED_Y - 0.1], [-p.half, p.spring * 0.5]];
+  kit.strip(k.wall, ribbon((p, s) => {
+    const row = [[-p.half, river.bed(s) - 0.1], [-p.half, p.spring * 0.5]];
     for (let n = 0; n <= ARC; n++) { const t = Math.PI * (1 - n / ARC); row.push([Math.cos(t) * p.half, p.spring + Math.sin(t) * p.rise]); }
     row.push([p.half, PATH_Y - 0.05]);
     return measured(row);
   }));
-  kit.strip(k.path, ribbon((p) => measured([[p.half, PATH_Y], [p.edge + 0.04, PATH_Y], [p.edge, PATH_Y - 0.05], [p.edge, BED_Y]])));
-  kit.strip(k.bed, ribbon((p) => [[p.edge, BED_Y, 0], [-p.half, BED_Y, p.edge + p.half]]));
+  kit.strip(k.path, ribbon((p, s) => measured([[p.half, PATH_Y], [p.edge + 0.04, PATH_Y], [p.edge, PATH_Y - 0.05], [p.edge, river.bed(s)]])));
+  kit.strip(k.bed, ribbon((p, s) => [[p.edge, river.bed(s), 0], [-p.half, river.bed(s), p.edge + p.half]]));
   const rows = ribbon((p) => [[p.edge, level, 0], [(p.edge - p.half) / 2, level, (p.edge + p.half) / 2], [-p.half, level, p.edge + p.half]]);
   kit.waterStrip(rows, waterOf(river));
 }

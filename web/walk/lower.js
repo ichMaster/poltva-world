@@ -2,6 +2,7 @@
 
 import { BED_Y, PATH_Y } from "./river.js";
 import { belt, boat, cells, climb, lamps, millstone, pulley, R, sign, station, tier, waterWheel } from "./parts.js";
+import { mlynyDeep } from "./deepA.js";
 import { barrel, bed, bench, bottle, bucket, CLOTHS, crate, cup, gauge, heap, pipe, plank, post, pot, sack, shelf, stack, stool, stove, table, tools, washing, wheel } from "./things.js";
 
 const Y = PATH_Y;
@@ -34,7 +35,7 @@ export function* pereviz(k, room, about) {
   // the deep north arm: a tunnel as wide as a square, from which the wind blows
   const mouth = room.doors[0], arm = mouth.outline.map(([u, v]) => [u, v]), rows = [];
   for (let n = 0; n <= 18; n++) { let v = 0; rows.push(arm.map(([z, y], i) => { if (i) v += Math.hypot(z - arm[i - 1][0], y - arm[i - 1][1]); return [-x0 - n * 2.6, y, z, n * 2.6, v]; })); }
-  k.strip("brick", rows); k.box("silt", 47, 0.1, 13, -x0 - 23.4, BED_Y - 0.06, mouth.mid); k.sub(-x0, 0, mouth.mid, -R, () => k.water(-6.2, 6.2, 0, 46.8, low, { colour: 0x05070a, way: -1 })); k.box("darkness", 0.1, 12, 13, -x0 - 46.8, 4, mouth.mid);
+  k.strip("brick", rows); k.box("silt", 47, 0.1, 13, -x0 - 23.4, BED_Y - 0.06, mouth.mid); k.sub(-x0, 0, mouth.mid, -R, () => k.water(-6.2, 6.2, 0, 46.8, low, { colour: 0x05070a, way: -1, bed: -7 })); k.box("darkness", 0.1, 12, 13, -x0 - 46.8, 4, mouth.mid);
   k.text("ПІВНІЧНИЙ РУКАВ\nДНА НЕ ДІСТАНЕШ", -x0 + 0.03, 6.0, mouth.mid - 9.6, { ry: R, height: 0.42 }); k.sound("ambience_wind", -x0 - 3, 2, mouth.mid, 0.6, 34); k.sound("ambience_paddle_", -4, 0, 2, 0.35, 16, [5, 12]);
   for (const [n, e] of [[0, -1], [1, 1], [2, -1]]) k.lantern(-x0 - 5 - n * 9, low + 0.75, mouth.mid + e * 3.6, { power: 3, range: 7 }), k.cyl("wood_dark", 0.08, 0.1, 2.4, -x0 - 5 - n * 9, low - 0.4, mouth.mid + e * 3.6, { seg: 8 });   // the buoys of the way
   yield;
@@ -133,5 +134,7 @@ export function* stariMlyny(k, room, about) {
   station(k, x1 - 0.02, 2.2, -R, { id: "stari_mlyny", name: "Лукія", m: "oak", person: ["Cloak", "idle", { coat: [0.3, 0.25, 0.2], hair: "grey", look: 0.5 }] });
   k.person("Apron", "work_table", 7.3, Y, -4.6, R - Math.PI, { coat: [0.44, 0.4, 0.34], hair: "brown", look: 0.4, size: 1.06 }); k.person("Porter", "reach_out", 7.7, Y, -9.6, R, { coat: [0.24, 0.26, 0.26], look: 0.8, hair: "fair" }); k.person("Porter", "eat", 4.7, Y, 17.0, -R, { coat: [0.2, 0.22, 0.2], look: 0.2, hair: "grey", free: true }); k.person("Yurchyk", "look", 10.9, Y, 5.4, -R, { coat: [0.44, 0.2, 0.16], look: 0.1, hair: "fair", size: 0.78 }); k.person("Greatcoat", "work_low", 2.4, Y, 8.6, -R, { coat: [0.28, 0.26, 0.2], look: 0.35, hair: "brown" }); k.person("Apron", "sit", 6.5, Y, 16.4, R, { coat: [0.3, 0.2, 0.22], look: 0.7, free: true });
   lamps(k, room, [[3, -24, 4], [6.6, -18.8, 4], [7.6, -12.6, 4], [7, -6, 4], [5.8, 1.2, 4], [4.6, 7.0, 3.8], [5.6, 12.6, 3.8], [5.6, 18, 3.6], [4, 23.6, 3.6]]); lamps(k, room, [[-3, -18, 6.6], [-2.8, -7.7, 6.4], [-3, 2.6, 6.6], [-3, 13, 6.6]], { power: 24, range: 17 }); for (const z of [-11, 2, 13]) k.lamp(9.4, 5.85, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-10, 2, 12, 22]) k.lamp(9.4, 8.6, z, { rope: 0.3, power: 7, range: 9 }); for (const z of [-17, 5.4, 11.6]) k.lamp(11, 3.15, z, { rope: 0.05, power: 6, range: 8 });
+  // the passages behind the path
+  yield* mlynyDeep(k, room);
 }
 const climbUp = (k, x, z) => { for (let n = 0; n < 3; n++) k.box("wood", 0.7, 0.05, 0.25, x, Y + 0.2 + n * 0.22, z - 0.35 + n * 0.16); for (const e of [-0.33, 0.33]) k.box("wood_dark", 0.05, 0.75, 0.3, x + e, Y + 0.35, z - 0.15, { rx: 0.5 }); };

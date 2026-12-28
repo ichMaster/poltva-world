@@ -4,6 +4,7 @@ import * as THREE from "./vendor/three.module.js";
 import { PATH_Y } from "./river.js";
 import { boat, cells, climb, kettle, lamps, leaf, plan, R, sign, station, tier, vat } from "./parts.js";
 import { barrel, bed, bench, bookHeap, books, bottle, bowl, bucket, CLOTHS, crate, cup, gauge, heap, jar, openBook, pipe, plank, pot, sack, shelf, stack, stool, stove, table, tools, washing, wheel } from "./things.js";
+import { akademiiaDeep, brovarniaDeep, operaDeep } from "./deepB.js";
 
 const Y = PATH_Y;
 
@@ -37,7 +38,7 @@ export function* akademiia(k, room, about) {
   k.sub(4.0, Y, 9.8, 0.2, () => { k.box("oak", 0.9, 0.3, 0.7, 0, 0.45, 0, { solid: true }); for (const e of [-0.4, 0.4]) { k.box("oak", 0.12, 1.7, 0.16, e, 0.85, 0); } k.box("oak", 0.95, 0.2, 0.2, 0, 1.62, 0); k.cyl("iron", 0.05, 0.05, 0.75, 0, 1.35, 0, { seg: 10 }); k.box("oak", 0.62, 0.08, 0.5, 0, 0.93, 0); for (let n = 0; n < 4; n++) k.box(k.pick(["paint:0.34,0.13,0.1", "paint:0.16,0.2,0.15"]), 0.4, 0.06, 0.32, 0, 0.64 + n * 0.065, 0); k.box("iron", 1.1, 0.04, 0.04, 0, 1.85, 0); });
   // paper from the drowned archives, washed and hung up
   for (let n = 0; n < 8; n++) papers(k, 2.4, 8.6, 2.75, 12.6 + n * 0.8); for (const x of [2.4, 8.6]) { k.box("wood_dark", 0.08, 0.08, 6.2, x, 2.8, 15.4); for (const z of [12.5, 18.4]) k.box("wood_dark", 0.1, 2.5, 0.1, x, 1.5, z, { solid: true }); }
-  k.sub(4.8, Y, 11.2, 0, () => { k.box("wood", 1.5, 0.3, 0.9, 0, 0.55, 0, { solid: true }); k.water(-0.68, 0.68, -0.4, 0.4, 0.71, { colour: 0x4b5248, speed: 0.2 }); for (let n = 0; n < 5; n++) k.box("paper", 0.3, 0.004, 0.4, k.between(-0.4, 0.4), 0.715, k.between(-0.15, 0.15), { ry: k.rnd() * 3 }); for (const e of [-0.6, 0.6]) k.box("wood_dark", 0.08, 0.4, 0.8, e, 0.2, 0); }); for (let n = 0; n < 12; n++) k.box("paper", 0.34, 0.03, 0.44, 7.2 + k.between(-0.02, 0.02), Y + 0.02 + n * 0.031, 11.3, { ry: k.between(-0.05, 0.05) });
+  k.sub(4.8, Y, 11.2, 0, () => { k.box("wood", 1.5, 0.3, 0.9, 0, 0.55, 0, { solid: true }); k.water(-0.68, 0.68, -0.4, 0.4, 0.71, { colour: 0x4b5248, speed: 0.2, bed: null }); for (let n = 0; n < 5; n++) k.box("paper", 0.3, 0.004, 0.4, k.between(-0.4, 0.4), 0.715, k.between(-0.15, 0.15), { ry: k.rnd() * 3 }); for (const e of [-0.6, 0.6]) k.box("wood_dark", 0.08, 0.4, 0.8, e, 0.2, 0); }); for (let n = 0; n < 12; n++) k.box("paper", 0.34, 0.03, 0.44, 7.2 + k.between(-0.02, 0.02), Y + 0.02 + n * 0.031, 11.3, { ry: k.between(-0.05, 0.05) });
   // the school below the tier
   k.box("oak_black", 0.05, 1.3, 2.6, x1 - 0.05, 1.75, -1.6); k.text("48 + 5 = 53\nВОДА ПАМ'ЯТАЄ\nА МИ ЗАПИСУЄМО", x1 - 0.09, 1.8, -1.6, { ry: -R, height: 0.24, hand: true, colour: "#e8e6dc", worn: 0.3 });
   for (const x of [8.4, 9.5, 10.6]) bench(k, x, -1.6, 2.4, { ry: R, y: Y, h: 0.36 }); yield;
@@ -51,7 +52,8 @@ export function* akademiia(k, room, about) {
   k.person("Teofila", "work_table", 6.65, Y, -7.2, R, { coat: [0.25, 0.22, 0.2], hair: "grey", look: 0.4 }); k.person("Yurchyk", "work_table", 5.0, Y, 0.6, R - Math.PI, { coat: [0.3, 0.27, 0.2], look: 0.6, size: 0.93 }); k.person("Apron", "work_table", 6.5, Y, 7.6, R, { coat: [0.3, 0.2, 0.18], look: 0.2 }); k.person("Porter", "reach_out", 5.4, Y, 14.0, 0, { coat: [0.22, 0.24, 0.26], look: 0.8, hair: "brown" });
   k.person("Cloak", "talk", 11.8, Y, -2.6, R, { coat: [0.34, 0.2, 0.24], look: 0.1, hair: "brown" }); for (const [x, z, look] of [[9.5, -2.2, 0.1], [9.5, -1.0, 0.8], [10.6, -1.4, 0.5], [8.4, -1.8, 0.35]]) k.person("Yurchyk", "sit", x, Y, z, -R, { coat: [0.3 * look + 0.1, 0.2, 0.25], look, size: 0.76, hair: look > 0.6 ? "fair" : "brown" });
   k.person("Greatcoat", "look", 10.2, 3.2, 1.0, -R, { coat: [0.25, 0.22, 0.2], look: 0.4, hair: "grey", free: true });
-  lamps(k, room, [[2.6, -16, 3.4], [4.2, -10, 3.4], [4.4, -4, 3.6], [4.2, 4.6, 3.6], [5, 10.4, 3.5], [3, 18.6, 3.4]]); for (const z of [-15, -6, 4, 13]) k.lamp(10.2, 5.8, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-3, 9]) k.lamp(10.4, 8.4, z, { rope: 0.3, power: 7, range: 9 }); for (const z of [-11, -1.4, 12]) k.lamp(10.8, 3.0, z, { rope: 0.05, power: 6, range: 8 });
+  lamps(k, room, [[2.6, -16, 3.4], [4.2, -10, 3.4], [4.4, -4, 3.6], [4.2, 4.6, 3.6], [5, 10.4, 3.5], [3, 18.6, 3.4]]); for (const z of [-15, -6, 4, 13]) k.lamp(10.2, 5.8, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-3, 9]) k.lamp(10.4, 8.4, z, { rope: 0.3, power: 7, range: 9 }); for (const z of [-11, -1.4, 12]) k.lamp(10.8, 3.0, z, { rope: 0.05, power: 6, range: 8 }); yield;
+  yield* akademiiaDeep(k, room, about);
 }
 
 // ---- the Island: a chapel in the river, where nobody lives ----
@@ -84,7 +86,7 @@ export function* ostriv(k, room) {
 // ---- the Opera ----
 
 const REDS = ["cloth:0.42,0.09,0.08", "cloth:0.36,0.07,0.1", "cloth:0.46,0.14,0.08", "cloth:0.3,0.08,0.12"];
-export function* opera(k, room) {
+export function* opera(k, room, about) {
   const { L, x1 } = room;
   k.shell(); sign(k, room, "ОПЕРА", -19.6, 2.45, 0.62); k.text("НЕ СТУКАТИ ПІД ЧАС ДІЇ", x1 - 0.03, 1.85, -19.6, { ry: -R, height: 0.15, weight: 400 }); yield;
   // the stage: old doors that lie on barrels
@@ -127,7 +129,8 @@ export function* opera(k, room) {
   k.board("ОПЕРА\nперша вистава 6 січня 2033\nглядачів дванадцять, свічка одна", x1 - 0.04, 1.85, -4.2, { ry: -R, height: 0.15 }); k.read("opera", x1 - 0.3, 1.6, -4.2, 2);
   station(k, x1 - 0.02, -1.0, -R, { id: "opera", name: "Зеня", lamp: 2.9, person: ["Cloak", "idle", { coat: [0.42, 0.13, 0.12], hair: "red", look: 0.3 }] });
   k.person("Apron", "work_table", 6.1, Y, -11.6, R, { coat: [0.36, 0.2, 0.3], look: 0.6, hair: "brown" }); k.person("Porter", "look", 8.3, Y, 4.2, Math.PI, { coat: [0.16, 0.14, 0.16], look: 0.3, hair: "grey" }); k.person("Yurchyk", "reach_out", 9.4, Y, 17.0, -R, { coat: [0.35, 0.3, 0.2], look: 0.4 }); k.person("Apron", "idle", 10.3, 3.2, 4.6, R, { coat: [0.4, 0.3, 0.2], look: 0.8, free: true });
-  lamps(k, room, [[2, -19, 3.5], [4, -12.6, 3.3], [4.6, -7, 3.4], [2, -1.6, 3.8], [6, 3.2, 3.9], [0, 5, 3.6], [6.4, 17.4, 3.4]]); lamps(k, room, [[2.4, 9.6, 4.5], [6.2, 9.6, 4.5]], { power: 17, range: 14 }); for (const z of [-12, -4, 5]) k.lamp(10.4, 5.8, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-10, 1, 10]) k.lamp(10.5, 8.5, z, { rope: 0.3, power: 7, range: 9 }); for (const z of [-15, 8]) k.lamp(11, 3.0, z, { rope: 0.05, power: 6, range: 8 });
+  lamps(k, room, [[2, -19, 3.5], [4, -12.6, 3.3], [4.6, -7, 3.4], [2, -1.6, 3.8], [6, 3.2, 3.9], [0, 5, 3.6], [6.4, 17.4, 3.4]]); lamps(k, room, [[2.4, 9.6, 4.5], [6.2, 9.6, 4.5]], { power: 17, range: 14 }); for (const z of [-12, -4, 5]) k.lamp(10.4, 5.8, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-10, 1, 10]) k.lamp(10.5, 8.5, z, { rope: 0.3, power: 7, range: 9 }); for (const z of [-15, 8]) k.lamp(11, 3.0, z, { rope: 0.05, power: 6, range: 8 }); yield;
+  yield* operaDeep(k, room, about);
 }
 
 // ---- the Oak Ceiling: planks over the river, laid before there were vaults ----
@@ -162,7 +165,7 @@ export function* brovarnia(k, room, about) {
   // three kettles of copper over the fire
   for (const [n, z] of [[0, -12.6], [1, -9.4], [2, -6.2]]) { kettle(k, 7.4, z, 0.95, { y: Y, ry: -R, lit: n !== 1, pipe: 0 }); pipe(k, [[7.4, Y + 2.05, z], [7.4, Y + 2.55, z], [8.6, Y + 2.55, z]], 0.08, "copper"); } pipe(k, [[8.6, Y + 2.55, -12.6], [8.6, Y + 2.55, -4.0], [8.6, Y + 1.2, -4.0]], 0.08, "copper"); heap(k, "charcoal", 9.9, -8, 0.6, 0.4, { y: Y }); stack(k, 9.9, -11.4, 1.6, 7, { ry: R, m: "rotten", y: Y, w: 0.7 }); yield;
   // the cooling trough: long, shallow, of copper
-  k.sub(7.4, Y, -1.4, 0, () => { for (const [w, d, x, z] of [[0.05, 4.6, -0.75, 0], [0.05, 4.6, 0.75, 0], [1.5, 0.05, 0, -2.3], [1.5, 0.05, 0, 2.3]]) k.box("copper", w, 0.3, d, x, 0.85, z); k.box("copper", 1.5, 0.04, 4.6, 0, 0.72, 0); k.water(-0.72, 0.72, -2.27, 2.27, 0.92, { colour: 0x4a2608, speed: 0.3 }); for (const x of [-0.6, 0.6]) for (const z of [-2, 0, 2]) k.box("wood_dark", 0.1, 0.72, 0.1, x, 0.36, z); k.sub(0, 0.5, 0, 0, () => k.ground.solid(k.m, 1.5, 1, 4.6)); });
+  k.sub(7.4, Y, -1.4, 0, () => { for (const [w, d, x, z] of [[0.05, 4.6, -0.75, 0], [0.05, 4.6, 0.75, 0], [1.5, 0.05, 0, -2.3], [1.5, 0.05, 0, 2.3]]) k.box("copper", w, 0.3, d, x, 0.85, z); k.box("copper", 1.5, 0.04, 4.6, 0, 0.72, 0); k.water(-0.72, 0.72, -2.27, 2.27, 0.92, { colour: 0x4a2608, speed: 0.3, bed: null }); for (const x of [-0.6, 0.6]) for (const z of [-2, 0, 2]) k.box("wood_dark", 0.1, 0.72, 0.1, x, 0.36, z); k.sub(0, 0.5, 0, 0, () => k.ground.solid(k.m, 1.5, 1, 4.6)); });
   // where it ferments, under a skin of foam
   for (const z of [2.8, 5.2]) for (const x of [6.4, 8.6]) { vat(k, x, z, 0.92, 1.5, { y: Y, fill: "paint:0.68,0.6,0.42", at: 0.93, hoops: 4 }); for (let n = 0; n < 16; n++) k.ball("paint:0.74,0.68,0.52", k.between(0.04, 0.13), x + k.between(-0.6, 0.6), Y + 1.42, z + k.between(-0.6, 0.6), { sy: 0.4, seg: 7 }); } k.sound("ambience_gurgle_", 7.5, 1, 4, 0.35, 12, [2, 6]);
   // the shop of the cooper
@@ -173,7 +176,7 @@ export function* brovarnia(k, room, about) {
   table(k, 11.2, 17.2, 0.7, 4.0, { y: Y, h: 1.05, m: "oak" }); for (const z of [16.0, 17.2, 18.4]) { k.sub(12.4, Y + 0.85, z, 0, () => { barrel(k, 0, 0, { lying: true, ry: R, s: 1.0, solid: false }); k.cyl("brass", 0.02, 0.02, 0.16, -0.5, 0.1, 0, { along: "x", seg: 7 }); }); k.box("wood_dark", 0.9, 0.12, 0.7, 12.4, Y + 0.78, z); k.box("wood_dark", 0.7, 0.75, 0.1, 12.4, Y + 0.36, z); } for (let n = 0; n < 8; n++) k.cyl("wood", 0.05, 0.055, 0.13, 11.1, Y + 1.115, 15.6 + n * 0.42, { seg: 10 }); k.text("СЬОГОДНІ В БОРГ НЕ НАЛИВАЄМО\nВЧОРА ТЕЖ", x1 - 0.03, 2.35, 17.2, { ry: -R, height: 0.15, hand: true });
   // the cellar: rows of barrels in the cool
   k.sub(x1, 0, 6.4, R, () => {
-    plan(k, [{ x0: -3.2, x1: 3.2, z0: 0.3, z1: 11, h: 1.6, arch: 1.5 }], [{ x: 0, z: 0.15, along: "x", w: 1.3, h: 2.1 }], { wall: "brick_wall", floor: "stone" });
+    plan(k, [{ x0: -3.2, x1: 3.2, z0: 0.3, z1: 11, h: 1.6, arch: 1.5 }], [{ x: 0, z: 0.15, along: "x", w: 1.3, h: 2.1 }, { x: 1.2, z: 11.15, along: "x", w: 1.1, h: 1.9 }], { wall: "brick_wall", floor: "stone" });
     for (const x of [-2.35, 2.35]) for (let n = 0; n < 7; n++) { const z = 1.5 + n * 1.35; barrel(k, x, z, { y: Y + 0.12, lying: true, ry: R, s: 1.25 }); if (n % 3 !== 1) barrel(k, x, z + 0.4, { y: Y + 0.98, lying: true, ry: R, s: 1.0, solid: false }); } for (const x of [-2.75, -1.95, 1.95, 2.75]) k.box("wood_dark", 0.12, 0.12, 10, x, Y + 0.06, 5.8);
     k.text("НОВОРІЧНА\nне чіпати — Г.", -1.6, Y + 0.7, 6.95, { ry: R, height: 0.12, hand: true }); k.lantern(0.0, Y, 10.4, { power: 5, range: 9 }); k.lamp(0, Y + 3.0, 4.2, { rope: 0.5, power: 6, range: 9 });
   });
@@ -184,5 +187,6 @@ export function* brovarnia(k, room, about) {
   k.board("БРОВАРНЯ\nварить з 2036\nперший казан — з міської лазні", x1 - 0.04, 1.85, -14.4, { ry: -R, height: 0.15, m: "oak" }); k.read("brovarnia", x1 - 0.3, 1.6, -14.4, 2);
   station(k, x1 - 0.02, 0.8, -R, { id: "brovarnia", name: "Тадзьо", m: "oak", person: ["Porter", "idle", { coat: [0.42, 0.3, 0.14], hair: "brown", look: 0.5, size: 1.03 }] });
   k.person("Apron", "work_table", 5.9, Y, -12.4, -R, { coat: [0.45, 0.28, 0.2], look: 0.3, hair: "brown" }); k.person("Greatcoat", "work_low", 4.9, Y, 9.2, R, { coat: [0.3, 0.22, 0.14], look: 0.6, hair: "dark" }); k.person("Ostap", "sit", 4.6, Y, 14.85, Math.PI, { coat: [0.2, 0.2, 0.22], hair: "grey", look: 0.4 }); k.person("Porter", "eat", 5.2, Y, 16.35, 0, { coat: [0.3, 0.16, 0.12], look: 0.15, hair: "fair" }); k.person("Cloak", "sit", 8.2, Y, 18.05, Math.PI, { coat: [0.24, 0.3, 0.2], look: 0.8 }); k.person("Sych", "sit", 7.6, Y, 19.55, 0, { coat: [0.2, 0.16, 0.12], look: 0.5, hair: "grey" }); k.person("Apron", "trade", 11.9, Y, 16.6, R, { coat: [0.48, 0.36, 0.2], look: 0.9, hair: "red" });
-  lamps(k, room, [[3.6, -20, 3.4], [4.6, -13, 3.6], [4.6, -7, 3.6], [4.4, 0, 3.4], [4, 6, 3.4], [4.6, 12.6, 3.4], [6.4, 17.2, 3.2]]); for (const z of [-10, -2, 6]) k.lamp(10.2, 6.0, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-11, -1, 9]) k.lamp(10.5, 8.7, z, { rope: 0.2, power: 7, range: 9 }); for (const z of [-15.6, 3.6]) k.lamp(11, 3.2, z, { rope: 0.05, power: 6, range: 8 });
+  lamps(k, room, [[3.6, -20, 3.4], [4.6, -13, 3.6], [4.6, -7, 3.6], [4.4, 0, 3.4], [4, 6, 3.4], [4.6, 12.6, 3.4], [6.4, 17.2, 3.2]]); for (const z of [-10, -2, 6]) k.lamp(10.2, 6.0, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-11, -1, 9]) k.lamp(10.5, 8.7, z, { rope: 0.2, power: 7, range: 9 }); for (const z of [-15.6, 3.6]) k.lamp(11, 3.2, z, { rope: 0.05, power: 6, range: 8 }); yield;
+  yield* brovarniaDeep(k, room, about);
 }

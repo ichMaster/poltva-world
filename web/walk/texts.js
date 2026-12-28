@@ -1,9 +1,12 @@
 // What can be read on the way: boards, books and papers, each as the one who wrote it would put it. title: what it is.
 
+import { DEEP_A } from "./deeptextsA.js";
 import { FOUND } from "./findtexts.js";
+import { DEEP_B } from "./deeptextsB.js";
+import { TORRENTS } from "./torrenttexts.js";
 
 export const TEXTS = {
-  ...FOUND,
+  ...FOUND, ...DEEP_A, ...DEEP_B, ...TORRENTS,
   // ---- settlements ----
   persha_voda: { title: "Дошка біля джерела", lines: ["Першу криницю знайшла Ганна Криниця у 2029 році: сіла відпочити й почула воду в мурі. Два дні довбала вапно ложкою.", "Відстійники мурували до 2034-го. Пісок міняти щомісяця, вугілля двічі на рік, про черпак не сперечатися.", "Воду носимо до Академії. Далі вода йде сама."] },
   persha_slidy: { title: "Папірець, приколотий біля верхніх ґрат", lines: ["Сліди босі, мокрі, від ґрат до джерела і назад. Ступня довга.", "Стефа питала всіх двадцятьох трьох. Ніхто. Ґрати зачинені зсередини.", "Не витирати, поки не подивиться Параска."] },

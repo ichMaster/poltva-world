@@ -5,6 +5,8 @@ from __future__ import annotations
 import io
 import json
 import random
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -538,3 +540,15 @@ def test_the_key_is_read_without_its_comment(tmp_path, monkeypatch):
         env.write_text(text)
         assert config.read_key(s) == key
     assert ME == "owner"
+
+
+def test_whatever_is_said_on_the_walk_is_recorded(page):
+    _, ask = page
+    checked_ = subprocess.run([sys.executable, str(config.ROOT / "tools" / "make_speech.py"), "--check"], capture_output=True, text=True, check=False)
+    assert checked_.returncode == 0, checked_.stdout
+    status, index = ask("/walk/assets/speech/index.json")
+    said, street = json.loads(index), json.loads((config.ROOT / "data" / "street.json").read_text(encoding="utf-8"))
+    assert status == 200 and said.keys() == street["people"].keys()
+    assert all("\u0301" not in line["text"] for person in said.values() for line in person["lines"])
+    status, sound = ask("/walk/assets/speech/" + said["opera_0"]["lines"][0]["file"])
+    assert status == 200 and len(sound) > 5000

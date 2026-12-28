@@ -1,9 +1,9 @@
 // What one meets in the tunnel itself: the wire on its hooks, boards with distances, lamps, gratings to the street, drains,
 // pipes, stains, chalk, and things left behind. Everything keeps off the path or lies flat on it.
 
-import { BED_Y, PATH_Y } from "./river.js";
+import { BED_Y, LOOKS, PATH_Y } from "./river.js";
 import { NAMES, WIRED } from "./plan.js";
-import { R, skyMaterial } from "./parts.js";
+import { hatch, R } from "./parts.js";
 import { barrel, bucket, chain, crate, heap, pipe, plank, sack } from "./things.js";
 
 const Y = PATH_Y;
@@ -42,9 +42,8 @@ export function dress(k, u, about) {
   else if (k.chance(0.16)) { const s = mid + k.between(-6, 6), top = sec(s).spring + sec(s).rise; at(s, 0.9, 0, () => k.lamp(0, top - 0.12, 0, { rope: Math.max(0.15, top - 2.9), dead: true })); }
   // a grating to the street, every two hundred metres or so
   if (Math.floor((mid + 90) / 190) !== Math.floor((mid + 90 - len) / 190) && look !== "pipe") {
-    const s = mid - 5, p = sec(s), w = 1.1, top = p.spring + p.rise * Math.sqrt(1 - ((0.9 + w / 2) / p.half) ** 2) - 0.1;
-    at(s, 0.9, 0, () => { for (const [c, d, x, z] of [[w + 0.3, 0.15, 0, -w / 2 - 0.07], [w + 0.3, 0.15, 0, w / 2 + 0.07], [0.15, w, -w / 2 - 0.07, 0], [0.15, w, w / 2 + 0.07, 0]]) k.box("zone_1_slabs", c, 2, d, x, top + 1, z); for (let n = 0; n < 6; n++) k.box("rust", 0.035, 0.05, w, -w / 2 + (n + 0.5) * w / 6, top + 0.1, 0); k.box("rust", w, 0.04, 0.04, 0, top + 0.14, 0); k.box(skyMaterial([0.5, 0.56, 0.62].map((v) => v * (0.08 + about.day * 1.5))), w, 0.02, w, 0, top + 1.95, 0);
-      k.halo(0, top - 0.1, 0, 2.8, 0.08 + about.day * 0.22, 0xa9c0d6); k.light(0, top - 0.8, 0, 2.5 + about.day * 11, 12, 0xb4c8da, false); heap(k, "compost", 0.3, 0.2, 0.5, 0.06, { y: Y, solid: false }); for (let n = 0; n < 9; n++) k.box(k.pick(["paper", "zone_7_ochre", "wood"]), 0.1, 0.006, 0.07, k.between(-0.5, 0.9), Y + 0.01, k.between(-0.8, 0.8), { ry: k.rnd() * 3 }); });
+    const s = mid - 5, p = sec(s), w = 1.1, high = (a) => p.spring + p.rise * Math.sqrt(1 - (a / p.half) ** 2);
+    at(s, 0.9, 0, () => { hatch(k, [LOOKS[look].wall], 0, 0, high(0.9 + w / 2), high(0.9 - w / 2), about.day, { w, power: 0.5, wall: "zone_1_slabs", range: 13 }); heap(k, "compost", 0.3, 0.2, 0.5, 0.06, { y: Y, solid: false }); for (let n = 0; n < 9; n++) k.box(k.pick(["paper", "zone_7_ochre", "wood"]), 0.1, 0.006, 0.07, k.between(-0.5, 0.9), Y + 0.01, k.between(-0.8, 0.8), { ry: k.rnd() * 3 }); });
     if (about.rain) k.sound("ambience_rain", ...local(k, river, s, 0.9), 0.35, 12);
   }
   // ---- what the wall lets in, and what lies about ----

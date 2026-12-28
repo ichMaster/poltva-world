@@ -17,7 +17,7 @@ log = logging.getLogger("world.server")
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
          ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".glb": "model/gltf-binary",
-         ".ogg": "audio/ogg", ".wav": "audio/wav"}
+         ".ogg": "audio/ogg", ".wav": "audio/wav", ".mp3": "audio/mpeg"}
 CALL_MAX, SAY_MAX, BODY_MAX = 400, 1500, 16_384
 
 

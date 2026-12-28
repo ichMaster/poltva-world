@@ -2,6 +2,7 @@
 
 import { BED_Y, PATH_Y } from "./river.js";
 import { boat, bellows, cells, climb, hearth, kettle, lamps, leaf, plan, R, sign, station, tier, vat, waterWheel, skyMaterial } from "./parts.js";
+import { zaliznaDeep } from "./deepA.js";
 import { barrel, bed, bench, bookHeap, books, bottle, bowl, bucket, CLOTHS, crate, cup, gauge, heap, home, jar, jug, openBook, pipe, plank, pot, sack, shelf, stack, stool, stove, table, tools, washing, wheel } from "./things.js";
 import { bridge } from "./tunnel.js";
 
@@ -14,7 +15,7 @@ const gutter = (k, x0, y0, z0, x1, y1, z1, colour = "glass_blue") => { const l =
 function basin(k, x0, x1, z0, z1, h, { m = "whitewash", water = 0x5d8f96 } = {}) {
   const t = 0.22;
   for (const [a, b, c, d] of [[x0, x1, z0, z0 + t], [x0, x1, z1 - t, z1], [x0, x0 + t, z0 + t, z1 - t], [x1 - t, x1, z0 + t, z1 - t]]) { k.box(m, b - a, h, d - c, (a + b) / 2, Y + h / 2, (c + d) / 2, { solid: true }); k.box("stone", b - a + 0.04, 0.06, d - c + 0.04, (a + b) / 2, Y + h + 0.03, (c + d) / 2); }
-  k.box("lime", x1 - x0 - t * 2, 0.04, z1 - z0 - t * 2, (x0 + x1) / 2, Y + 0.12, (z0 + z1) / 2); k.water(x0 + t, x1 - t, z0 + t, z1 - t, Y + h - 0.14, { colour: water, speed: 0.15 });
+  k.box("lime", x1 - x0 - t * 2, 0.04, z1 - z0 - t * 2, (x0 + x1) / 2, Y + 0.12, (z0 + z1) / 2); k.water(x0 + t, x1 - t, z0 + t, z1 - t, Y + h - 0.14, { colour: water, speed: 0.15, bed: null });
 }
 const foot = (k, x, z, turn, y = Y) => k.sub(x, y + 0.004, z, turn, () => { const m = "paint:0.24,0.25,0.24"; k.cyl(m, 0.043, 0.043, 0.004, 0, 0, 0.055, { seg: 10 }); k.cyl(m, 0.032, 0.032, 0.004, 0.008, 0, -0.07, { seg: 9 }); k.box(m, 0.035, 0.004, 0.09, 0.018, 0, -0.01); for (let n = 0; n < 5; n++) k.cyl(m, 0.012, 0.012, 0.004, -0.03 + n * 0.017, 0, 0.115 - n * 0.006, { seg: 6 }); });
 
@@ -31,6 +32,7 @@ export function* pershaVoda(k, room, about) {
   k.deck(gx - 1.4, gx + 1.4, -L + 0.1, gz + 1.0, 4.6, { inset: 0.08 }); k.rail(gx - 1.34, gz + 0.96, gx + 0.35, gz + 0.96, 4.6); k.rail(gx - 1.36, -L + 0.2, gx - 1.36, gz + 0.9, 4.6); k.rail(gx + 1.36, -L + 0.2, gx + 1.36, gz + 0.9, 4.6);
   for (const e of [-1.2, 1.2]) k.box("wood_dark", 0.14, 4.3, 0.14, gx + e, 2.45, gz + 0.85, { solid: true });
   climb(k, gx + 0.85, gz + 0.98 + 1.6, -1, Y, 4.6, { w: 0.8, run: 1.75 });
+  k.cut("whitewash", gx - 0.8, gx + 0.8, gz - 0.8, gz + 0.8, room.spring + 0.5);
   for (const [w, d, x, z] of [[0.2, 1.8, -0.9, 0], [0.2, 1.8, 0.9, 0], [2, 0.2, 0, -0.9], [2, 0.2, 0, 0.9]]) k.box("whitewash", w, 3.4, d, gx + x, top + 1.35, gz + z);
   for (let n = -4; n <= 4; n++) k.box("rust", 0.05, 0.06, 1.7, gx + n * 0.18, top - 0.3, gz);
   k.box("iron", 1.7, 0.06, 0.06, gx, top - 0.26, gz); sky(k, gx, top + 3, gz, 1.8, about.day);
@@ -104,7 +106,7 @@ export function* zaliznaVoda(k, room, about) {
   k.sub(7.6, Y, 0.6, 0, () => { k.box("soot_brick", 1.0, 0.75, 0.9, 0, 0.37, 0, { solid: true }); for (let n = 0; n < 6; n++) k.box("charcoal", 0.5, 0.05, 0.08, k.between(-0.15, 0.15), 0.8, k.between(-0.2, 0.2), { ry: k.rnd() * 3 }); k.ball("fire", 0.1, 0, 0.82, 0, { sy: 0.7 }); for (let n = 0; n < 8; n++) k.ball("ember", 0.05, k.between(-0.2, 0.2), 0.8, k.between(-0.2, 0.2), { seg: 6 }); k.halo(0, 0.95, 0, 1.8, 0.45, 0xff6a20); k.light(0, 1.5, 0.2, 10, 10, 0xff7a30, false); }); k.sub(9.2, Y, 0.7, 0.3, () => { for (let n = 0; n < 9; n++) plank(k, k.between(-0.2, 0.2), 0.05 + n * 0.045, k.between(-0.2, 0.2), 1.2, { ry: k.between(-0.3, 0.3), m: "rotten", w: 0.14 }); }); yield;
   // anvils on stumps, tongs, the trough in which red water cools the iron
   for (const [x, z, t] of [[5.4, -8.0, 0.4], [5.5, -2.4, -0.3], [5.4, 2.2, 0.2]]) { k.sub(x, Y, z, t, () => { k.cyl("wood_dark", 0.3, 0.27, 0.55, 0, 0.27, 0, { seg: 12, solid: true }); k.box("iron", 0.24, 0.06, 0.34, 0, 0.58, 0); k.box("iron", 0.12, 0.1, 0.24, 0, 0.65, 0); k.box("small_things_steel", 0.2, 0.12, 0.46, 0, 0.76, 0); k.cyl("small_things_steel", 0.02, 0.09, 0.26, 0, 0.77, -0.35, { rx: R, seg: 10 }); k.box("wood", 0.03, 0.03, 0.34, 0.05, 0.85, 0.05, { ry: 0.6 }); k.box("iron", 0.06, 0.06, 0.13, 0.12, 0.86, 0.16, { ry: 0.6 }); }); }
-  for (const z of [-6.6, 3.9]) { k.sub(4.2, Y, z, 0, () => { for (const e of [-1, 1]) { k.box("wood", 0.06, 0.45, 1.8, e * 0.3, 0.3, 0); k.box("wood", 0.6, 0.45, 0.06, 0, 0.3, e * 0.88); } k.box("wood_dark", 0.6, 0.06, 1.8, 0, 0.1, 0); k.water(-0.27, 0.27, -0.85, 0.85, 0.44, { colour: 0x4a1505, speed: 0.2 }); k.sub(0, 0.3, 0, 0, () => k.ground.solid(k.m, 0.66, 0.5, 1.8)); }); }
+  for (const z of [-6.6, 3.9]) { k.sub(4.2, Y, z, 0, () => { for (const e of [-1, 1]) { k.box("wood", 0.06, 0.45, 1.8, e * 0.3, 0.3, 0); k.box("wood", 0.6, 0.45, 0.06, 0, 0.3, e * 0.88); } k.box("wood_dark", 0.6, 0.06, 1.8, 0, 0.1, 0); k.water(-0.27, 0.27, -0.85, 0.85, 0.44, { colour: 0x4a1505, speed: 0.2, bed: null }); k.sub(0, 0.3, 0, 0, () => k.ground.solid(k.m, 0.66, 0.5, 1.8)); }); }
   k.sub(x1 - 0.04, Y + 1.75, -7.4, -R, () => tools(k, 0, 0, 0, 2.6, { kinds: ["tongs", "hammer", "tongs", "chisel", "hammer"] }));
   const stone = k.part(6.0, Y + 0.72, 5.8, () => { k.cyl("zone_7_stone", 0.42, 0.42, 0.12, 0, 0, 0, { along: "x", seg: 22 }); k.cyl("iron", 0.02, 0.02, 0.5, 0, 0, 0, { along: "x", seg: 6 }); }); k.update((dt) => { stone.rotation.x += dt * 3; }); for (const e of [-0.2, 0.2]) k.box("wood_dark", 0.06, 0.8, 0.5, 6.0 + e, Y + 0.4, 5.8, { solid: true });
   // nails and hooks by their length
@@ -123,6 +125,8 @@ export function* zaliznaVoda(k, room, about) {
   station(k, x1 - 0.02, 18.6, -R, { id: "zalizna_voda", name: "Гордій", m: "wood_dark", person: ["Ostap", "idle", { coat: [0.2, 0.15, 0.12], hair: "dark", look: 0.4, size: 1.06 }] });
   k.person("Porter", "work_low", 6.5, Y, -7.7, R + 0.4, { coat: [0.18, 0.15, 0.13], look: 0.3 }); k.person("Greatcoat", "work_low", 4.4, Y, 2.3, -R, { coat: [0.24, 0.17, 0.12], look: 0.75, hair: "brown" }); k.person("Apron", "work_table", 6.6, Y, 9.2, R, { coat: [0.35, 0.18, 0.14], look: 0.2 }); k.person("Apron", "work_table", 6.6, Y, 11.2, R, { coat: [0.25, 0.25, 0.2], look: 0.85, hair: "red" }); k.person("Yurchyk", "look", 6.3, Y, 4.9, 0.2, { coat: [0.22, 0.18, 0.15], look: 0.5, size: 0.95 }); k.person("Porter", "talk", 9.7, 3.25, 13.9, R, { coat: [0.2, 0.2, 0.22], look: 0.6, hair: "grey", free: true });
   lamps(k, room, [[4, -17, 3.6], [3.4, -6, 3.8], [3.8, 2, 3.6], [4.2, 10, 3.4], [4, 19, 3.6]]); for (const z of [-11, -2, 6, 13]) k.lamp(9.8, 5.85, z, { rope: 0.05, power: 6, range: 8 }); for (const z of [-6, 3, 11]) k.lamp(9.9, 8.6, z, { rope: 0.2, power: 7, range: 9 }); for (const z of [-3, 12]) k.lamp(10.4, 3.0, z, { rope: 0.05, power: 6, range: 8 });
+  // the passages behind the path
+  yield* zaliznaDeep(k, room);
 }
 
 // ---- the Mushroom Beds ----

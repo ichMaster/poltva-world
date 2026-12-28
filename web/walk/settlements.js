@@ -6,10 +6,11 @@ import { horobyna, krai, nyzhniMlyny, rohatka, rudyiKlyuch, staraHuta } from "./
 import * as bunkers from "./bunkers.js";
 import * as forks from "./forks.js";
 import * as odd from "./odd.js";
+import * as torrents from "./torrents.js";
 import * as water from "./water.js";
 import { hrybnytsia, pershaVoda, zaliznaVoda } from "./upper.js";
 export const BUILDERS = {
-  ...forks, ...bunkers, ...water, ...odd,
+  ...forks, ...bunkers, ...water, ...odd, ...torrents,
   sukhyi_brid: sukhyiBrid, persha_voda: pershaVoda, zalizna_voda: zaliznaVoda, hrybnytsia, akademiia, ostriv, opera, dubova_stelia: dubovaStelia, brovarnia, pereviz, stari_mlyny: stariMlyny,
   nyzhni_mlyny: nyzhniMlyny, horobyna, stara_huta: staraHuta, rohatka, rudyi_klyuch: rudyiKlyuch, krai,
   empty(k, room) {

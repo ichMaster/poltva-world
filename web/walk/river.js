@@ -110,6 +110,13 @@ export class River {
     return p;
   }
 
+  /** How high the bed lies at s. The river has shallows and holes; in the rooms its bed is even. */
+  bed(s) {
+    const st = this.stretches.find((q) => s >= q.from && s <= q.to); if (!st) return BED_Y;
+    const o = this.id.length, n = Math.sin(s * 0.021 + o) * 0.5 + Math.sin(s * 0.057 + 2 * o) * 0.35 + Math.sin(s * 0.13) * 0.15;
+    return BED_Y - n * (n > 0 ? 1.3 : 0.65) * smooth(0, 7, Math.min(s - st.from, st.to - s));
+  }
+
   look(s) { return (this.stretches.find((l) => s >= l.from && s <= l.to) ?? this.stretches[0])?.look ?? "brick"; }
 
   /** How far from the middle the wall is at a height. */

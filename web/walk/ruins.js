@@ -1,6 +1,7 @@
 // Places where nobody lives any more: the Lower Mills under water, the school of Horobyna, the Old Glassworks, the Toll
 // Gate, the first forge at the Red Spring, and the End. One floor of each can still be climbed.
 
+import { boil, foam, mist, spray, stream, thunder } from "./cascade.js";
 import { BED_Y, PATH_Y } from "./river.js";
 import { boat, cells, climb, hearth, lamps, millstone, R, shaft, skyMaterial, tier, waterWheel } from "./parts.js";
 import { barrel, bed, bench, bookHeap, books, bottle, bowl, bucket, chain, crate, cup, heap, home, jar, jug, openBook, pipe, plank, post, pot, sack, shelf, stack, stool, stove, table, tools, wheel } from "./things.js";
@@ -117,10 +118,11 @@ export function* rohatka(k, room, about) {
 
 // ---- the Red Spring: the end of the water of iron ----
 
-export function* rudyiKlyuch(k, room) {
-  const { L, x1 } = room;
+export function* rudyiKlyuch(k, room, about) {
+  const { L, x1 } = room, low = about.level;
   k.shell(); for (let n = 0; n < 26; n++) k.ball("ochre", k.between(0.2, 0.6), k.between(-3.4, 1.2), k.between(-0.6, 0.4), L - k.between(0, 1.6), { sy: 0.6 }); for (let n = 0; n < 5; n++) k.cyl("zone_7_ochre", 0.3, 0.05, k.between(1.2, 2.4), -2.6 + n * 0.8, k.between(2.2, 3), L - 0.15, { seg: 9 });
-  k.fall(1.1, 2.6, -0.3, -1.4, L - 0.7, { ry: Math.PI, out: 0.5 }); k.sound("ambience_rush", -1.4, 1, L, 0.4, 20); k.cyl("darkness", 0.6, 0.6, 0.1, -1.4, 2.6, L - 0.06, { along: "z", seg: 18 });
+  const far = stream(k, -1.4, 2.45, L - 0.1, Math.PI, { w: 1.05, h: 0.75, v: 2.2, to: low - 0.2, e: 2.6, spread: 0.4, lumps: 0.16 }); boil(k, -1.4, low, L - far, 1.5, 1.3, 0.45); spray(k, -1.4, low + 0.2, L - far, { n: 80, wide: 0.5, deep: 0.5, up: 2.8 }); mist(k, -1.4, low + 0.5, L - far, { n: 10, wide: 1, deep: 1, vz: -0.3 }); foam(k, room, about, L - far, { long: 40, dense: 0.9, speed: 1, back: 1.5 });
+  k.current(-4, 1, -L, L, 0, -0.8); thunder(k, -1.4, 0.8, L - far, { roar: 0.34, spray: 0.5, about }); k.sound("ambience_rush", -1.4, 1, L, 1.6, 36); k.cyl("darkness", 0.6, 0.6, 0.1, -1.4, 2.6, L - 0.06, { along: "z", seg: 18 });
   hearth(k, x1 - 0.7, 0.4, { y: Y, ry: -R, lit: false, up: 4.6 }); k.cyl("wood_dark", 0.28, 0.32, 0.6, 3.2, Y + 0.3, 0.4, { seg: 12, solid: true }); k.box("iron", 0.55, 0.14, 0.2, 3.2, Y + 0.68, 0.4); k.box("rust", 0.2, 0.1, 0.13, 3.55, Y + 0.7, 0.4); for (let n = 0; n < 18; n++) k.box("rust", 0.012, 0.012, 0.12, 2.6 + k.between(-0.4, 0.4), Y + 0.008, 1.4 + k.between(-0.4, 0.4), { ry: k.rnd() * 3 });
   k.text("перший цвях — 9 березня 2031\nкривий", x1 - 0.03, 1.9, -3.4, { ry: -R, height: 0.17, hand: true }); k.sub(x1 - 0.05, 1.3, -3.4, -R, () => { k.box("oak", 0.5, 0.3, 0.03, 0, 0, 0); k.box("rust", 0.02, 0.17, 0.02, 0, 0, 0.03, { rz: 0.5 }); k.box("rust", 0.05, 0.02, 0.05, -0.045, 0.08, 0.03); }); k.read("rudyi_klyuch", x1 - 0.3, 1.5, -3.4, 1.9);
   tier(k, { x0: 4.1, x1, z0: -6.4, z1: -1.2, y: 2.75, m: "rotten", under: "wood_dark", stairs: [{ z: 1.6, dir: -1, w: 0.8 }], homes: [], holes: [[4.1, 5.2, -6.4, -5.4]], open: [[-6.4, -5.2]] }); bed(k, x1 - 0.5, -2.6, { y: 2.75, ry: R, cloth: OLD[0] }); k.lantern(4.6, 2.75, -4.4, { dead: true });

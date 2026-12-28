@@ -1,5 +1,9 @@
 {
  "source": "© OpenStreetMap contributors, ODbL 1.0",
+ "north": [
+  -0.38665,
+  0.92223
+ ],
  "rivers": [
   {
    "id": "trunk",

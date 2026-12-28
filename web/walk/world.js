@@ -2,11 +2,14 @@
 // the rooms whole. Here is also the answer to where one can walk.
 
 import * as THREE from "./vendor/three.module.js";
-import { Kit } from "./kit.js";
+import { Kit, within } from "./kit.js";
 import { PATH_Y } from "./river.js";
 import { shell, tunnel } from "./tunnel.js";
 import { dress } from "./dress.js";
+import { noise } from "./noise.js";
 
+/** So deep the feet of a swimmer hang; where the water is deeper than this one cannot stand. */
+export const FLOAT = 1.36;
 const PIECE = 24, NEAR = 100, FAR = 150, STEP_UP = 0.45, STEP_DOWN = 0.45;
 const PROBES = [[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2], [0.14, 0.14], [-0.14, 0.14], [0.14, -0.14], [-0.14, -0.14]];
 
@@ -37,15 +40,17 @@ export class World {
       return kit;
     }
     const { room } = u, [x, z] = u.river.at(room.s, 0), kit = new Kit(this.assets, x, z, Math.atan2(room.way[0], room.way[1]), u.seed);
-    kit.room = room; kit.about = this.about; kit.shell = () => shell(kit, room, this.about.level);
+    kit.room = room; kit.about = this.about; kit.lived = (room.lived ?? 0) === 1 || room.hall; kit.shell = () => shell(kit, room, this.about.level);
     const build = this.builders[room.id] ?? this.builders.empty, going = build(kit, room, this.about);
     if (going?.next) yield* going;
+    if (kit.lived) noise(kit, room);
     return kit;
   }
 
   finish(u, kit) {
     u.kit = kit; kit.finish(); this.root.add(kit.group);
-    u.who = kit.people.map((p) => { const made = this.assets.people.add(p.build, p.clip, p.near, p.turn, p.look, kit.group); if (p.operator) { made.operator = p.operator; made.name = p.name; } made.at = p.pos; if (p.up) made.body.position.y += p.up; return made; });
+    let number = -1; for (const p of kit.people) p.who ??= `${u.room?.id}_${++number}`;  // the names under which data/street.json knows them
+    u.who = kit.people.map((p) => { const made = this.assets.people.add(p.build, p.clip, p.near, p.turn, p.look, kit.group); if (p.operator) { made.operator = p.operator; made.name = p.name; } made.at = p.pos; made.who = p.who; made.kit = kit; if (p.up) made.body.position.y += p.up; return made; });
     this.live.push(u); this.changed?.(u);
   }
 
@@ -92,6 +97,47 @@ export class World {
     if (best === null) return null;
     for (const [kit, ux, uz] of here) for (const [dx, dz] of slim ? PROBES.slice(0, 1) : PROBES) if (kit.ground.full(ux + dx, uz + dz, best + 0.36, best + 1.6)) return null;
     return best;
+  }
+
+  /** Does something stand in the way of a body at a place whose feet are at y? */
+  blocked(x, z, y) { return this.live.some((u) => Math.hypot(u.x - x, u.z - z) < u.r + 12 && u.kit.ground.full(...u.kit.inside(x, z), y + 0.36, y + 1.5)); }
+
+  /** The water over a place: {level, bed}, or null where there is none or something stands in it. y: how high the feet of
+   *  the one who is in it would be, found here when it is not given. */
+  water(x, z) {
+    let best = null;
+    const take = (level, bed) => { if (level > bed + 0.05 && (!best || level > best.level)) best = { level, bed }; };
+    for (const { river, s: from } of this.net.near(x, z, 7)) {
+      const { s, side } = river.locate(x, z, from), st = river.stretches.find((q) => s >= q.from && s <= q.to); if (!st) continue;
+      const p = river.section(s, st.look); if (side < p.edge - 0.2 && side > -p.half + 0.3) take(this.about.level, river.bed(s));
+    }
+    const here = [];
+    for (const u of this.live) {
+      if (Math.hypot(u.x - x, u.z - z) > u.r + 12) continue;
+      const [ux, uz] = u.kit.inside(x, z); here.push([u.kit, ux, uz]);
+      for (const w of u.kit.waters) if (within(w, ux, uz, -0.25)) take(w.mesh.position.y, w.bed);
+    }
+    if (!best) return null;
+    const feet = best.feet = Math.max(best.bed, best.level - FLOAT);
+    for (const [kit, ux, uz] of here) {
+      if (kit.ground.masses.some((m) => m.y1 > feet + 0.45 && m.y0 < feet + 1.3 && within(m, ux, uz, 0.2))) return null;
+      for (const [dx, dz] of PROBES.slice(0, 5)) if (kit.ground.full(ux + dx, uz + dz, feet + 0.5, feet + 1.4)) return null;
+    }
+    return best;
+  }
+
+  /** Where the water pulls whoever is in it, in metres a second. */
+  pull(x, z) {
+    const v = [0, 0];
+    for (const { river, s: from } of this.net.near(x, z, 7).slice(0, 1)) { const f = river.frame(river.locate(x, z, from).s), way = (river.leaves ? -1 : 1) * 0.22; v[0] += f.dx * way; v[1] += f.dz * way; }
+    for (const u of this.live) if (u.kit.currents.length) { const [ux, uz] = u.kit.inside(x, z); for (const c of u.kit.currents) if (within(c, ux, uz)) { v[0] += c.vx * u.kit.cos + c.vz * u.kit.sin; v[1] += -c.vx * u.kit.sin + c.vz * u.kit.cos; } }
+    return v;
+  }
+
+  /** Is a place in a part that no light of its room reaches? */
+  inGloom(x, z, y) {
+    for (const u of this.live) if (u.kit.glooms.length) { const [ux, uz] = u.kit.inside(x, z); if (u.kit.glooms.some((g) => y > g.y0 && y < g.y1 && within(g, ux, uz))) return true; }
+    return false;
   }
 
   /** Where one is: {river, s, room, stretch}. */

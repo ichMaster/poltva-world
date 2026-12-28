@@ -40,3 +40,23 @@ h2 { margin: 0; font-size: 19px; }
 #talk-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #talk-form textarea { flex: 1; min-width: 0; height: 44px; resize: none; padding: 9px 10px; background: var(--night); color: var(--light); border: 1px solid #55463a; border-radius: 3px; line-height: 1.4; }
 #talk-form button { padding: 0 16px; }
+#wet { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 45%, #0a1a1600 20%, #050d0be6 95%); }
+#drowned { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: #000; opacity: 0; transition: opacity 1.1s; font-size: 24px; }
+#drowned.on { opacity: 1; }
+#side { position: fixed; right: 20px; top: 16px; width: 190px; pointer-events: none; text-shadow: 0 1px 4px #000; font-size: 15px; line-height: 1.35; }
+#chart { width: 190px; height: 190px; }
+#side p { margin: 4px 0 0; color: var(--dim); font-size: 14px; text-align: center; }
+#ways { list-style: none; margin: 8px 0 0; padding: 0; }
+#ways li { display: grid; grid-template-columns: 18px 1fr auto; gap: 7px; align-items: center; }
+#ways b { font-weight: 400; }
+#ways i { width: 14px; height: 14px; background: var(--lamp); clip-path: polygon(50% 0, 88% 100%, 50% 76%, 12% 100%); }
+#map { position: fixed; inset: 0; background: #17120e; }
+#map-view { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+#map-view:active { cursor: grabbing; }
+#map .row { position: absolute; right: 24px; bottom: 20px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+#map button { min-width: 44px; border: 1px solid #55463a; border-radius: 3px; background: #1e1813; color: var(--light); padding: 7px 14px; cursor: pointer; }
+#map button:hover { border-color: var(--lamp); }
+#map #map-close { background: var(--lamp); border-color: var(--lamp); color: var(--ink); font-weight: 700; }
+#map p { position: absolute; right: 24px; bottom: 76px; margin: 0; max-width: 46ch; text-align: right; color: var(--dim); font-size: 15px; pointer-events: none; }
+#said { position: fixed; left: 50%; bottom: 19%; transform: translateX(-50%); margin: 0; padding: 8px 20px 10px; width: max-content; max-width: min(620px, calc(100vw - 32px)); background: #15110dd9; border-radius: 3px; font-size: 19px; text-align: center; text-wrap: balance; }
+#said b { display: block; color: var(--lamp); font-size: 15px; font-weight: 400; }

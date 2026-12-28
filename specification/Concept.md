@@ -68,9 +68,9 @@ The dotted channels have no places yet. Somebody may go there one day and come b
 | **Рудий Ключ** | The first forge of the smiths, with the first nail on the wall |
 | **Край** | The tunnels end, and nobody goes further |
 
-Every settlement has the work place of its trade, homes on wooden tiers that one can climb, and a history. The places where nobody lives have one too. It stands in the card of the place in `canon/places/`, so the people tell the same as what one reads there on boards and in books. Whoever sits at a telephone also knows the empty places beside their settlement.
+Every settlement has the work place of its trade, homes on wooden tiers that one can climb, and a history. The places where nobody lives have one too. It stands in the card of the place in `canon/places/`, so the people tell the same as what one reads there on boards and in books. Whoever sits at a telephone also knows the empty places beside their settlement. Behind a door in the wall of five of them, Залізна Вода, Академія, Опера, Броварня and Старі Млини, lies a labyrinth of dark passages with machine rooms and workshops. Marks on the corners show the way out.
 
-On the long ways between them stand 53 finds, one about every 200 metres: military shelters, collectors, sluices, a labyrinth of narrow tunnels, and things that nobody can explain, such as a telephone without a line that rings once when somebody comes in. Each has something to read. None is a task, and nothing is ever explained. Those that people know are on the map, the strangest are not. `data/world.json` holds them all, and the people of a station know the seven nearest.
+On the long ways between them stand 58 finds, one about every 200 metres: military shelters, five places where a great stream breaks in and is heard eighty metres off, collectors, sluices, a labyrinth of narrow tunnels, and things that nobody can explain, such as a telephone without a line that rings once when somebody comes in. Each has something to read. None is a task, and nothing is ever explained. Those that people know are on the map, the strangest are not. `data/world.json` holds them all, and the people of a station know the seven nearest.
 
 ## The first residents
 
@@ -143,7 +143,8 @@ What really happened stands in a journal of the world that no agent can read.
 | 2 | Home in 3D: the owner walks through the hall of Dry Ford and talks with Myroslava | Built Dec 27, 2026, with its three tiers |
 | 3 | The way out to both neighbours: the Opera, 343 metres down the river, and the Academy, 782 metres up, past the Island. Зеня and Уляна can be spoken to there | Built Dec 27, 2026 |
 | 4 | All other settlements, and the places where nobody lives | Built Dec 27, 2026 |
-| 5 | Something to come upon on the long ways between them: old military bunkers, collectors, sluices, a labyrinth | Built Dec 27, 2026: 53 finds |
+| 5 | Something to come upon on the long ways between them: old military bunkers, collectors, sluices, a labyrinth | Built Dec 27, 2026: 53 finds, and 5 more in step 6 |
+| 6 | A walk one can get lost and drown in: a map, a lamp that runs out, darkness without it, water to wade and swim in, five places where the river breaks out with a roar, settlements that can be heard, people who say something in passing, and labyrinths of old passages with machine rooms behind the walls of five settlements | Built Dec 27, 2026 |
 
 ## Decisions
 
@@ -159,6 +160,9 @@ Made by the owner on Dec 27, 2026:
 8. **All settlements are drawn**, and the abandoned places too. Each has tiers to live on, production by its trade, and a history.
 9. **The long ways hold something mysterious**: abandoned military bunkers, collectors, sluices, a labyrinth.
 10. **The model is Gemini**, as with Ada and Bruno. There is no limit on requests or on voices.
+11. **The dark is real.** The lamp of the game goes out when it is not wound, and then there is no light but that of the settlements and of the gratings. By day light falls in only where an opening to the street is drawn.
+12. **The water can be entered.** Whoever swims longer than a few seconds goes under and wakes up in Dry Ford. Nothing else is lost by it.
+13. **People in the settlements speak when one comes near.** Their lines are written and recorded beforehand. Only the operators and Myroslava are agents.
 
 ## Sources
 
@@ -173,6 +177,7 @@ Made by the owner on Dec 27, 2026:
 | `data/channels.json` | The real channels in metres from Mickiewicz square, made by `tools/import_channels.py` |
 | `data/world.json` | Places, state of the ways, the wire, labels of the map |
 | `data/stations.json`, `voices.json`, `opening.json`, `sparks.json`, `calendar.json` | Stations, operators and wire; their voices; the stories open at the start; what can happen; holidays |
+| `data/street.json` | What the other people in the settlements say in passing, and with which voice |
 | `canon/` | What is true of the world, its places and its people, in Ukrainian. The agents are told this |
 | `world/`, `web/` | The program and its pages, see [README.md](../README.md) |
 | `map/world_map.svg`, `.png` | The map, drawn from both by `python3 tools/draw_map.py` |
